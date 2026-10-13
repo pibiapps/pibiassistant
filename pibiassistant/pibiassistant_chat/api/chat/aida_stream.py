@@ -260,6 +260,9 @@ def _relay_aida_stream(
             provider, model = chosen.split("/", 1)
         else:
             model = chosen
+    from ..aida import resolve_chat_model
+
+    provider, model = resolve_chat_model(provider, model)
     try:
         import frappe.translate
 

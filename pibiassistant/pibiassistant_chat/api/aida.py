@@ -85,16 +85,7 @@ def default_chat_model(provider=""):
     The tool-aware endpoint needs an explicit model; with no default set in PA Core Settings the
     first chat model of the default (or first available) provider is used. ("", "") when none.
     """
-    api_url, api_key, _provider, _model = _get_aida_config()
-    if not api_url or not api_key:
-        return "", ""
-    cache = frappe.cache()
-    data = cache.get_value(f"pa_aida_models:{api_url}", expires=True) or cache.get_value(
-        f"pa_aida_models_stale:{api_url}", expires=True
-    )
-    if not data:
-        data = _fetch_models(api_url, api_key)
-    providers = (data or {}).get("providers") or {}
+    providers = _known_providers()
 
     def chat_models(name):
         info = providers.get(name) or {}
@@ -106,6 +97,60 @@ def default_chat_model(provider=""):
         if name and chat_models(name):
             return name, chat_models(name)[0]
     return "", ""
+
+
+def _known_providers():
+    """Providers and models of the AIDA box, from the cache when possible ({} if unknown)."""
+    api_url, api_key, _provider, _model = _get_aida_config()
+    if not api_url or not api_key:
+        return {}
+    cache = frappe.cache()
+    data = cache.get_value(f"pa_aida_models:{api_url}", expires=True) or cache.get_value(
+        f"pa_aida_models_stale:{api_url}", expires=True
+    )
+    if not data:
+        data = _fetch_models(api_url, api_key)
+    return (data or {}).get("providers") or {}
+
+
+def resolve_chat_model(provider, model):
+    """(provider, model) to send to AIDA. When the box no longer offers the model (renamed or
+    removed upstream, while PA Core Settings or a browser still names it), the first chat model
+    of the same provider (or any) is used instead and the mismatch is logged, so the chat keeps
+    answering instead of failing on every turn."""
+    if not model:
+        return provider, model
+    providers = _known_providers()
+    if not providers:
+        return provider, model  # cannot check: let AIDA decide
+
+    def offers(name):
+        info = providers.get(name) or {}
+        return info.get("available") is not False and model in (info.get("models") or [])
+
+    if provider and offers(provider):
+        return provider, model
+    if not provider:
+        for name in providers:
+            if offers(name):
+                return name, model
+    fallback = default_chat_model(provider)
+    if not fallback[1]:
+        return provider, model
+    frappe.logger("pibiassistant").warning(
+        f"AIDA model {provider}/{model} is not offered by the box; using {fallback[0]}/{fallback[1]}"
+    )
+    cache = frappe.cache()
+    flag = f"pa_aida_model_missing:{provider}/{model}"
+    if not cache.get_value(flag):
+        # One Error Log a day per missing model, so the administrator updates PA Core Settings
+        cache.set_value(flag, 1, expires_in_sec=24 * 3600)
+        frappe.log_error(
+            title="AIDA Default Model Missing",
+            message=f"{provider}/{model} is no longer offered by the AIDA box; {fallback[0]}/{fallback[1]} is used. "
+            "Choose an available model in PA Core Settings.",
+        )
+    return fallback
 
 
 def refresh_models_cache():
@@ -375,6 +420,7 @@ def _send_message_impl(session_id=None, message=None, **kwargs):
     api_url, api_key, provider, model = _get_aida_config()
     if not api_url or not api_key:
         frappe.throw(_("AIDA Chat API is not configured. Go to PA Core Settings > AIDA Chat."))
+    provider, model = resolve_chat_model(provider, model)
 
     if not session_id:
         session_id = frappe.generate_hash(length=16)
