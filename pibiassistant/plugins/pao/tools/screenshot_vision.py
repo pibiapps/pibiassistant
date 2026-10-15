@@ -45,7 +45,11 @@ def read_image_content(file_url: str) -> Optional[dict[str, Any]]:
         if not file_doc:
             raise frappe.DoesNotExistError(f"Screenshot File record not found for {file_url}")
 
-        file_path = frappe.get_doc("File", file_doc.name).get_full_path()
+        # the file_url comes back from the browser: read only a File the user may read
+        file = frappe.get_doc("File", file_doc.name)
+        if not file.has_permission("read"):
+            raise frappe.PermissionError(f"No read permission on {file_url}")
+        file_path = file.get_full_path()
 
         # Defence in depth: if anything drifts (custom File subclass, symlink, a
         # future Frappe change), refuse to read rather than trust get_full_path.

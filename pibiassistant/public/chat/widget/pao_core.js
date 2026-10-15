@@ -123,6 +123,17 @@ function _pao_install_purify_hooks() {
 			node.setAttribute("target", "_blank");
 			node.setAttribute("rel", "noopener noreferrer");
 		}
+		// Images only from this site: an outside src would let a prompt-injected
+		// answer leak data in the image URL as soon as the message is shown.
+		if (node.tagName === "IMG" && node.hasAttribute("src")) {
+			let same_origin = false;
+			try {
+				same_origin = new URL(node.getAttribute("src"), window.location.href).origin === window.location.origin;
+			} catch (e) {
+				same_origin = false;
+			}
+			if (!same_origin) node.removeAttribute("src");
+		}
 	});
 
 	_pao_purify_hooks_installed = true;

@@ -216,6 +216,8 @@ window.PAOWidgetContext = {
 		// Get visible fields with values
 		meta.fields.forEach((field) => {
 			if (field.fieldtype === "Section Break" || field.fieldtype === "Column Break") return;
+			// an unsaved Password field holds the clear text: never send it
+			if (field.fieldtype === "Password") return;
 
 			const value = doc[field.fieldname];
 			if (value !== null && value !== undefined && value !== "") {

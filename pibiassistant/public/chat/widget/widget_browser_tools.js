@@ -149,7 +149,8 @@ window.PAOBrowserTools = {
 
 			meta.fields.forEach((field) => {
 				// Skip layout fields
-				if (["Section Break", "Column Break", "Tab Break"].includes(field.fieldtype)) {
+				// an unsaved Password field holds the clear text: never send it
+				if (["Section Break", "Column Break", "Tab Break", "Password"].includes(field.fieldtype)) {
 					return;
 				}
 
@@ -174,7 +175,7 @@ window.PAOBrowserTools = {
 							if (childMeta) {
 								childMeta.fields.forEach((childField) => {
 									if (
-										!["Section Break", "Column Break"].includes(
+										!["Section Break", "Column Break", "Password"].includes(
 											childField.fieldtype
 										)
 									) {
