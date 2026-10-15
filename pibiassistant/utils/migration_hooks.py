@@ -1011,7 +1011,9 @@ def _sync_tool_configurations():
             config.tool_category = category
             config.auto_detected_category = category
             config.category_override = 0
-            config.role_access_mode = "Allow All"
+            # only read-only tools start open to everyone; the rest, System Manager
+            # until an admin lists the roles
+            config.role_access_mode = "Allow All" if category == "read_only" else "Restrict to Listed Roles"
             config.source_app = getattr(tool_info.instance, "source_app", "pibiassistant")
             config.module_path = (
                 f"{tool_info.instance.__class__.__module__}.{tool_info.instance.__class__.__name__}"
@@ -1035,7 +1037,7 @@ def _sync_tool_configurations():
             config.tool_category = "read_write"  # Default for external tools
             config.auto_detected_category = "read_write"
             config.category_override = 0
-            config.role_access_mode = "Allow All"
+            config.role_access_mode = "Restrict to Listed Roles"
             config.source_app = tool_data.get("source_app", "external")
             config.module_path = tool_data.get("module_path", "")
 

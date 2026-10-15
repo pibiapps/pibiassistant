@@ -155,8 +155,9 @@ class ToolRegistry:
         configs = self._get_tool_configurations()
 
         if tool_name not in configs:
-            # No configuration = allow access by default
-            return True
+            # No configuration yet (a new tool before the next migrate creates its
+            # PA Tool Configuration): only a System Manager, never everyone
+            return "System Manager" in frappe.get_roles(user)
 
         config = configs[tool_name]
         role_access_mode = config.get("role_access_mode", "Allow All")
