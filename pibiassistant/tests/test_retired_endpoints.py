@@ -143,10 +143,6 @@ RETIRED = {
         "get_memory_stats",
         "get_memory_summary",
     ],
-    "mobile_stream": [
-        "stream_chat",
-        "get_available_models",
-    ],
     "models": [
         "set_preferred_model",
     ],
@@ -289,13 +285,12 @@ RETIRED_GUEST = {("settings.registration", "validate_partner_code"), ("security"
 # PA Admin sidebar, hooks.py, patches. They must stay real functions.
 LIVE = {
     "aida": ["get_overview", "get_models", "test_connections"],
-    "auth": ["get_user_auth_status", "get_user_info", "register_mobile_client"],
+    "auth": ["get_user_auth_status"],
     "chat.cancel": ["cancel_stream"],
     "chat.hitl": ["get_pending_interrupt"],
     "chat.messages": ["send_message", "resume_interrupt"],
     "chat.sessions": ["get_session_history", "get_user_sessions", "archive_session"],
     "discovery": ["should_show_banner", "dismiss_banner", "get_chat_status", "toggle_chat", "get_chat_analytics"],
-    "mobile_stream": ["create_web_session", "download_file_by_token"],
     "models": ["get_available_models"],
     "privacy": ["export_my_data", "erase_my_data", "restrict_my_processing"],
     "prompts": ["get_prompt_templates", "get_rendered_prompt"],
