@@ -248,7 +248,7 @@ def get_user_info() -> dict:
 # RFC 7591 Dynamic Client Registration must be reachable pre-auth (mobile
 # first run). Protected by 10/hour per-IP rate limit below.
 @frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
-@rate_limit(key="ip", limit=10, seconds=3600)
+@rate_limit(limit=10, seconds=3600)  # by the real request IP; key="ip" read it from the query string
 def register_mobile_client(redirect_uri: str | None = None, device_id: str | None = None) -> dict:
     """
     Dynamic Client Registration for AIDA mobile app.

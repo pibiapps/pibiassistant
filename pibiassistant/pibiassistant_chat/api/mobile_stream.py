@@ -45,8 +45,12 @@ def _assert_mobile_oauth_request() -> None:
     # AIDA Mobile clients are registered with ``app_name = "AIDA Mobile"``
     # by ``api.auth:791``. The cloud integration client uses
     # ``app_name = "AIDA Cloud"``, which is correctly rejected.
+    # By client id, not by app_name: anyone could register a client named
+    # "AIDA Mobile" through dynamic client registration, but only
+    # register_mobile_client creates the ids "pao-mobile" / "pao-mobile-<device>".
     app_name = frappe.db.get_value("OAuth Client", client_name, "app_name")
-    if app_name != "AIDA Mobile":
+    is_mobile_id = client_name == "pao-mobile" or client_name.startswith("pao-mobile-")
+    if app_name != "AIDA Mobile" or not is_mobile_id:
         frappe.throw(
             _("This OAuth client is not allowed to use create_web_session"),
             frappe.PermissionError,
@@ -118,7 +122,8 @@ def create_web_session() -> Response:
     # SECURITY: Only allow same-site absolute paths. Reject scheme URIs
     # (javascript:, data:, http://evil.example/...) and protocol-relative URLs
     # (//evil.example). This runs before the value is inlined into a <script>.
-    if not redirect_to.startswith("/") or redirect_to.startswith("//"):
+    # a slash followed by a backslash is also protocol-relative for browsers
+    if not redirect_to.startswith("/") or redirect_to[1:2] in ("/", "\\"):
         redirect_to = "/app"
 
     # Use Frappe's official LoginManager — runs hooks, creates session, sets all cookies

@@ -213,6 +213,10 @@ def _authenticate_bearer(token: str):
         return _unauthorized("invalid_token", "Token has expired", "Token has expired")
     if not frappe.db.get_value("User", bearer_token.user, "enabled"):
         return _unauthorized("invalid_token", "User is disabled", "User is disabled")
+    # a token of any OAuth client is not enough: only the MCP clients listed in the settings
+    allowed = (frappe.db.get_single_value("PA Core Settings", "mcp_allowed_oauth_clients") or "").split()
+    if bearer_token.client not in allowed:
+        return _unauthorized("invalid_token", "Client not allowed", "Client not allowed")
 
     # nosemgrep: frappe-setuser — user resolved from validated, non-expired OAuth bearer token
     frappe.set_user(bearer_token.user)
