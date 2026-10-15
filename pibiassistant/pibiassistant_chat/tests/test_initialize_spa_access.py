@@ -111,8 +111,8 @@ class TestInitializeSpaAccess(BaseAssistantTest):
         gate = {"can_use": True, "status": "ready", "show_widget": True, "is_admin": True,
                 "user": "Administrator", "preferences": {}}
         with patch("pibiassistant.pibiassistant_chat.api.settings.access.can_use_pao", return_value=gate), patch(
-            "pibiassistant.pibiassistant_chat.api.init._aida_mode", return_value=True
-        ), patch("pibiassistant.pibiassistant_chat.api.init._fetch_sessions", return_value=[]):
+            "pibiassistant.pibiassistant_chat.api.init._fetch_sessions", return_value=[]
+        ):
             result = init_mod.initialize_spa()
 
         self.assertEqual(result["access"]["mcp_endpoint_url"], "")
@@ -127,10 +127,11 @@ class TestInitializeSpaAccess(BaseAssistantTest):
 
         gate = {"can_use": False, "status": "not_registered", "show_widget": True, "preferences": {}}
         with patch("pibiassistant.pibiassistant_chat.api.settings.access.can_use_pao", return_value=gate), patch(
-            "pibiassistant.pibiassistant_chat.api.init._aida_mode", return_value=False
-        ):
+            "pibiassistant.pibiassistant_chat.api.init._fetch_sessions"
+        ) as fetch:
             result = init_mod.initialize_spa()
 
         self.assertFalse(result["access"]["can_use"])
         self.assertIsNone(result["user_auth"])
         self.assertEqual(result["sessions"], [])
+        fetch.assert_not_called()

@@ -15,8 +15,6 @@ from typing import TYPE_CHECKING
 
 import frappe
 
-from ._helpers import _aida_mode
-
 if TYPE_CHECKING:
     from frappe.model.document import Document
 
@@ -49,7 +47,8 @@ def initialize_spa() -> dict:
     access = _build_access(settings, user, user_roles, is_admin)
     access["mcp_endpoint_url"] = ""
 
-    if not _aida_mode() and not access.get("can_use"):
+    # in AIDA mode too: a user without the assistant role gets no sessions nor capabilities
+    if not access.get("can_use"):
         return {
             "access": access,
             "quota": _build_quota(settings, is_admin),
