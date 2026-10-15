@@ -31,10 +31,6 @@ from ..block_builder import truncate_result_for_emit
 from ..chat.cancel import is_cancelled
 
 MAX_ROUNDS = 6
-# Largest Anthropic thinking replay (opaque content blocks) kept in the turn state.
-RAW_MAX_CHARS = 200000
-# total replayed thinking blocks per turn (they sit in the pause state and in every request)
-RAW_TURN_MAX_CHARS = 300000
 MAX_TOOL_RESULT_CHARS = 12000
 HISTORY_MESSAGES = 20
 HISTORY_MESSAGE_CHARS = 1500
@@ -157,7 +153,7 @@ def aida_status(user: str) -> dict:
 
     write = write_tools_enabled()
     roles = sorted({"PA User", "PA Admin", "System Manager"} & set(frappe.get_roles(user)))
-    status = {
+    return {
         "tools_enabled": tools_enabled(),
         "write_tools_enabled": write,
         "changes_need_approval": write,
@@ -165,18 +161,6 @@ def aida_status(user: str) -> dict:
         "user_roles": roles,
         "connections": cached_connection_status() or "not checked recently",
     }
-    try:
-        from ..llm_config import backend_mode, llm_providers
-
-        mode = backend_mode()
-        if mode != "aida":
-            status["backend_mode"] = mode
-            status["direct_providers"] = [
-                {"label": r["label"], "enabled": r["enabled"], "configured": r["has_key"]} for r in llm_providers()
-            ]
-    except Exception:
-        pass
-    return status
 
 
 def _site_context() -> str:
@@ -523,9 +507,8 @@ def _execute_call(ctx: dict, call: dict, refused: str | None = None) -> None:
 
 # ── the loop ──────────────────────────────────────────────────────────────
 
-def _new_state(user, message_id, provider, model, messages, backend=None) -> dict:
+def _new_state(user, message_id, provider, model, messages) -> dict:
     return {
-        "backend": backend,
         "user": user,
         "message_id": message_id,
         "provider": provider,
@@ -579,13 +562,7 @@ _ANSWER_NOW = (
 
 
 def _chat_round(ctx: dict, state: dict, force_answer) -> dict | None:
-    """One model call; None means "state['force_answer'] was set, go around again"."""
-    if ctx.get("backend") is None:
-        return _chat_round_aida(ctx, state, force_answer)
-    return _chat_round_direct(ctx, state, force_answer)
-
-
-def _chat_round_aida(ctx: dict, state: dict, force_answer) -> dict | None:
+    """One AIDA /llm/chat call; None means "state['force_answer'] was set, go around again"."""
     headers = {"X-API-Key": ctx["api_key"], "Content-Type": "application/json"}
     url = f"{ctx['api_url']}/api/v1/llm/chat"
     http = ctx["http"]
@@ -611,57 +588,6 @@ def _chat_round_aida(ctx: dict, state: dict, force_answer) -> dict | None:
     return resp.json()
 
 
-def _chat_round_direct(ctx: dict, state: dict, force_answer) -> dict | None:
-    """One round through a direct provider adapter, returned in the AIDA /llm/chat response shape."""
-    from .providers.errors import (
-        ProviderCancelled,
-        ProviderOverloadedError,
-        ProviderServerError,
-        ProviderTimeoutError,
-        ProviderUnsupportedError,
-        log_provider_error,
-    )
-
-    session_id = ctx["session_id"]
-    while True:
-        extra = {"_thinking_disabled": True} if state.get("raw_dropped") else {}
-        try:
-            res = ctx["adapter"].chat(
-                state["messages"],
-                tools=None if force_answer or ctx.get("no_tools") else ctx["specs"],
-                model=state["model"],
-                max_tokens=None,
-                cancel=lambda: is_cancelled(session_id),
-                **extra,
-            )
-            break
-        except ProviderCancelled:
-            return {"message": {"content": "", "tool_calls": []}, "model": "", "usage": {}, "_aborted": True}
-        except ProviderUnsupportedError as e:
-            if getattr(e, "feature", "") == "tools" and not ctx.get("no_tools"):
-                ctx["no_tools"] = True
-                continue
-            raise
-        except (ProviderServerError, ProviderOverloadedError, ProviderTimeoutError) as e:
-            if state["collected"] and not force_answer:
-                log_provider_error(e)
-                state["force_answer"] = True
-                return None
-            raise
-    return {
-        "message": {
-            "content": res.get("content") or "",
-            "tool_calls": [
-                {"function": {"name": c["name"], "arguments": c.get("arguments") or {}}}
-                for c in res.get("tool_calls") or []
-            ],
-        },
-        "model": res.get("model") or "",
-        "usage": res.get("usage") or {},
-        "_raw": res.get("raw"),
-    }
-
-
 def _loop(ctx: dict) -> dict:
     state = ctx["state"]
     session_id = ctx["session_id"]
@@ -675,8 +601,6 @@ def _loop(ctx: dict) -> dict:
         data = _chat_round(ctx, state, force_answer)
         if data is None:
             continue
-        if data.get("_aborted"):
-            return {"aborted": True}
         pin, pout = _usage(data)
         state["tokens_in"] += pin
         state["tokens_out"] += pout
@@ -697,20 +621,13 @@ def _loop(ctx: dict) -> dict:
                 continue
             return _finish_value(state, text or _summarize_results(state))
 
-        assistant_msg = {
-            "role": "assistant",
-            "content": reply.get("content") or "",
-            "tool_calls": [{"function": {"name": c["name"], "arguments": c["arguments"]}} for c in calls],
-        }
-        raw = data.get("_raw")
-        if raw:
-            size = len(json.dumps(raw, default=str))
-            if size <= RAW_MAX_CHARS and state.get("raw_chars", 0) + size <= RAW_TURN_MAX_CHARS:
-                assistant_msg["_raw"] = raw
-                state["raw_chars"] = state.get("raw_chars", 0) + size
-            else:
-                state["raw_dropped"] = True
-        state["messages"].append(assistant_msg)
+        state["messages"].append(
+            {
+                "role": "assistant",
+                "content": reply.get("content") or "",
+                "tool_calls": [{"function": {"name": c["name"], "arguments": c["arguments"]}} for c in calls],
+            }
+        )
         state["calls"] = [
             {**c, "tool_id": uuid.uuid4().hex[:12], "interrupt_id": uuid.uuid4().hex[:12], "pending": False}
             for c in calls
@@ -761,31 +678,9 @@ def _append_results(state: dict) -> None:
     state["calls"] = []
 
 
-def _backend_ctx(ctx: dict, backend) -> bool:
-    """Wire the transport into ctx: an AIDA HTTP session, or a direct adapter. False if the provider is gone."""
-    ctx["backend"] = backend
-    ctx["http"] = None
-    if backend is None:
-        ctx["http"] = requests.Session()
-        return True
-    from ..llm_config import provider_by_slug
-    from .providers import get_provider
-
-    row = provider_by_slug(backend.get("slug") or "")
-    if not row:
-        return False
-    ctx["adapter"] = get_provider(row)
-    return True
-
-
-def _close_http(ctx: dict) -> None:
-    if ctx.get("http") is not None:
-        ctx["http"].close()
-
-
 def run_tool_turn(
     *, session_id, user, message, message_name, message_id, api_url, api_key, provider, model, specs, emit,
-    block_builder, backend=None,
+    block_builder,
 ):
     """Run one chat turn with tools. See the module docstring for the outcome keys."""
     messages = [{"role": "system", "content": _system_prompt(user)}]
@@ -798,19 +693,16 @@ def run_tool_turn(
         "specs": specs,
         "emit": emit,
         "block_builder": block_builder,
-        "state": _new_state(user, message_id, provider, model, messages, backend),
+        "state": _new_state(user, message_id, provider, model, messages),
+        "http": requests.Session(),
     }
-    if not _backend_ctx(ctx, backend):
-        return {"expired": True}
     try:
         return _loop(ctx)
     finally:
-        _close_http(ctx)
+        ctx["http"].close()
 
 
-def resume_tool_turn(
-    *, session_id, user, responses, api_url, api_key, specs, emit, block_builder, backend=None
-):
+def resume_tool_turn(*, session_id, user, responses, api_url, api_key, specs, emit, block_builder):
     """Continue a paused turn with the user's decisions; returns the same outcomes as run_tool_turn."""
     state = _take_pending(session_id, user)
     if not state:
@@ -824,13 +716,12 @@ def resume_tool_turn(
         "emit": emit,
         "block_builder": block_builder,
         "state": state,
+        "http": requests.Session(),
     }
-    if not _backend_ctx(ctx, state.get("backend") or backend):
-        return {"expired": True}
     try:
         return _resume_calls(ctx, state, answers, session_id)
     finally:
-        _close_http(ctx)
+        ctx["http"].close()
 
 
 def _resume_calls(ctx, state, answers, session_id):
