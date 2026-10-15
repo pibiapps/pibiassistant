@@ -66,10 +66,6 @@ dev = [
     "flake8>=3.9",
     "mypy>=0.910",
 ]
-ocr = [
-    "paddleocr>=2.9.0",
-    "paddlepaddle>=2.6.0,<3.1.0",  # 3.3.0 has oneDNN/PIR bug on CPU
-]
 # Optional PDF table extraction (has security vulnerability in transitive dep pdfminer.six)
 # Only install if you need PDF table extraction feature
 pdf-tables = [

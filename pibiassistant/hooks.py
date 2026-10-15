@@ -82,7 +82,6 @@ doctype_list_js = {"PA Skill": ["public/js/pa_desk_panel.js", "public/js/pa_skil
 after_install = [
     "pibiassistant.utils.migration_hooks.after_install",
     "pibiassistant.utils.email_invite.send_pa_admin_invite",
-    "pibiassistant.utils.model_warmup.warm_paddleocr_models",
 ]
 
 

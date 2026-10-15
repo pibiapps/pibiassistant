@@ -23,8 +23,7 @@ RLIMIT_AS, SIGALRM) only affect the child — never the Frappe/gunicorn worker.
 Usage:
     python -m pibiassistant.utils.code_execution_subprocess < request.json
 
-Communication is via JSON over stdin/stdout, following the same pattern as
-``ocr_subprocess.py``.
+Communication is via JSON over stdin/stdout.
 """
 
 import io

@@ -20,7 +20,7 @@ The `extract_file_content` tool extracts text and data from files stored in Frap
 | Operation | Use for | Formats |
 |-----------|---------|---------|
 | `extract` | Get text content | PDF, DOCX, TXT |
-| `ocr` | Extract text from images | JPG, PNG (uses PaddleOCR) |
+| `ocr` | Extract text from images | JPG, PNG (AIDA Convert API) |
 | `parse_data` | Structured data extraction | CSV, Excel (XLSX) |
 | `extract_tables` | Table extraction from PDFs | PDF |
 

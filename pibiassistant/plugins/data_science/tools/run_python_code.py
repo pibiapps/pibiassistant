@@ -219,8 +219,7 @@ PRE-LOADED: pd, np, frappe, math, datetime, json, re, statistics, random"""
 
         Spawns a child process so that RLIMIT_CPU, RLIMIT_AS, and SIGALRM
         only affect the child — the gunicorn worker is never at risk.
-        Communication is via JSON over stdin/stdout (same pattern as
-        ``ocr_subprocess.py``).
+        Communication is via JSON over stdin/stdout.
         """
         import json as json_mod
         import subprocess
