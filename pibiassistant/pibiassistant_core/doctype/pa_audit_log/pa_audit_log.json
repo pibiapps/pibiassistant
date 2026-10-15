@@ -51,6 +51,7 @@
   },
   {
    "fieldname": "tool_name",
+   "search_index": 1,
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Tool Name",
@@ -66,6 +67,7 @@
   },
   {
    "fieldname": "user",
+   "search_index": 1,
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "User",
@@ -103,6 +105,7 @@
   },
   {
    "fieldname": "timestamp",
+   "search_index": 1,
    "fieldtype": "Datetime",
    "label": "Timestamp",
    "read_only": 1,
@@ -193,7 +196,7 @@
   }
  ],
  "links": [],
- "modified": "2025-09-09 16:49:34.747302",
+ "modified": "2026-10-15 23:59:00.000000",
  "modified_by": "Administrator",
  "module": "pibiAssistant Core",
  "name": "PA Audit Log",
