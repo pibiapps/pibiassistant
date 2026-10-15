@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pibiassistant"
-version = "0.0.1"
+version = "15.1.0"
 description = "pibiAssistant - AI Assistant for Frappe/ERPNext by pibiCo"
 readme = "README.md"
 license = {text = "AGPL-3.0-or-later"}
