@@ -5,6 +5,14 @@ const URL_ATTRS = ['href', 'src', 'xlink:href', 'action', 'formaction', 'srcset'
 const SAFE_URL = /^\s*(https?:|mailto:|tel:|#|\/|\.\/|\.\.\/)/i;
 
 export function sanitizeHtml(html) {
+	// DOMPurify (loaded on every Desk page with the chat widget) is the sanitizer;
+	// the hand-made blocklist below is only the fallback if it failed to load.
+	if (window.DOMPurify && window.DOMPurify.sanitize) {
+		return window.DOMPurify.sanitize(html, {
+			FORBID_TAGS: ['style', 'form', 'svg', 'math'],
+			FORBID_ATTR: ['style'],
+		});
+	}
 	const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
 	doc.body.querySelectorAll(BLOCKED).forEach((el) => el.remove());
 	doc.body.querySelectorAll('*').forEach((el) => {
