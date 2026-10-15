@@ -314,6 +314,10 @@ def send_message(session_id=None, message=None, **kwargs):
     from .chat.aida_stream import acquire_turn_waiting, release_turn
 
     _assert_can_use_aida()
+    from .privacy import has_acknowledged_privacy
+
+    if not has_acknowledged_privacy():
+        frappe.throw(_("Read and accept the AIDA privacy notice before sending messages."))
     if message and len(message) > _MAX_MESSAGE_CHARS:
         frappe.throw(_("The message is too long."), frappe.ValidationError)
     if session_id and not frappe.utils.cstr(session_id).replace("_", "").replace("-", "").isalnum():

@@ -38,6 +38,8 @@ def can_use_pao() -> dict:
 
         # AIDA mode: when aida_api_key is configured, bypass cloud registration
         if _aida_mode():
+            from pibiassistant.pibiassistant_chat.api.privacy import has_acknowledged_privacy
+
             user = frappe.session.user
             if user == "Guest":
                 return {
@@ -60,7 +62,7 @@ def can_use_pao() -> dict:
                 "pa_cloud_url": "",
                 "enable_browser_diagnostics": False,
                 "preferences": {"quota_used": 0, "quota_limit": 999999,
-                                "privacy_consent_complete": True},
+                                "privacy_consent_complete": has_acknowledged_privacy(user)},
             }
 
         # No AIDA API key: nothing to talk to. The widget routes status "not_registered"

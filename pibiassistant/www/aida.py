@@ -42,6 +42,10 @@ def get_context(context):
     context = frappe._dict()
     context.csrf_token = csrf_token
     context.boot = get_boot()
+    # until the user accepts the privacy notice the page shows it instead of the chat
+    from pibiassistant.pibiassistant_chat.api.privacy import has_acknowledged_privacy
+
+    context.privacy_ack = has_acknowledged_privacy()
     context.asset_version = get_asset_version()
     context.import_map = {"imports": module_import_map("aida/js")}
     return context

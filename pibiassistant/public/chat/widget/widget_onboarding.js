@@ -36,10 +36,10 @@ window.PAOWidgetOnboarding = {
 				admin_hint: __("Opens the full AIDA assistant."),
 			},
 			needs_consent: {
-				title: __("Welcome to AIDA!"),
-				subtitle: __("Open AIDA to start chatting."),
-				admin_action: __("Open AIDA"),
-				admin_hint: __("Takes less than a minute."),
+				title: __("AIDA privacy notice"),
+				subtitle: __("Before you use AIDA: what you write, the files you attach and the ERP data its tools read for you are sent to the AIDA service configured on this site and to the AI providers it uses, to prepare the answer. Do not send data you are not allowed to share. Conversations are stored in this ERP."),
+				admin_action: __("I understand"),
+				admin_hint: "",
 			},
 		};
 
@@ -83,9 +83,29 @@ window.PAOWidgetOnboarding = {
 
 		if (showButton) {
 			widget.$widget.find(".pao-setup-btn").on("click", () => {
-				this.open_spa();
+				if (context === "needs_consent") {
+					this.accept_privacy(widget);
+				} else {
+					this.open_spa();
+				}
 			});
 		}
+	},
+
+	/**
+	 * Record the user's acceptance of the privacy notice, then open the chat.
+	 * @param {Object} widget - Widget instance
+	 */
+	async accept_privacy(widget) {
+		await frappe.call({
+			method: "pibiassistant.pibiassistant_chat.api.privacy.acknowledge_privacy",
+			type: "POST",
+		});
+		widget.privacy_consent_complete = true;
+		widget.$widget.find(".pao-messages").html(widget._welcome_html || "");
+		widget.$widget.find(".pao-input-area").show();
+		if (widget.can_use && widget.user_setup_complete) widget.update_context();
+		widget.$widget.find(".pao-input").focus();
 	},
 
 	/**

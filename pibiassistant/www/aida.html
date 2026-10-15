@@ -33,11 +33,27 @@
   {% endfor %}
 </head>
 <body>
+  {% if not privacy_ack %}
+  <main class="aida-privacy-notice" style="max-width:560px;margin:10vh auto;padding:0 16px;font-family:Raleway,'Segoe UI',Arial,sans-serif;line-height:1.5">
+    <h1 style="font-size:1.4rem">{{ _("AIDA privacy notice") }}</h1>
+    <p>{{ _("Before you use AIDA: what you write, the files you attach and the ERP data its tools read for you are sent to the AIDA service configured on this site and to the AI providers it uses, to prepare the answer. Do not send data you are not allowed to share. Conversations are stored in this ERP.") }}</p>
+    <button id="aida-privacy-accept" type="button" style="padding:10px 18px;font-size:1rem;cursor:pointer">{{ _("I understand") }}</button>
+  </main>
+  <script>
+    document.getElementById("aida-privacy-accept").addEventListener("click", function () {
+      fetch("/api/method/pibiassistant.pibiassistant_chat.api.privacy.acknowledge_privacy", {
+        method: "POST", credentials: "same-origin",
+        headers: { "X-Frappe-CSRF-Token": {{ boot.csrf_token | tojson }} }
+      }).then(function (r) { if (r.ok) window.location.reload(); });
+    });
+  </script>
+  {% else %}
   <div id="aida-root"></div>
   <noscript style="display:block;padding:16px;font-family:Raleway,'Segoe UI',Arial,sans-serif;line-height:1.2">{{ _("AIDA needs JavaScript to run. Please enable JavaScript in your browser.") }}</noscript>
   <script>{% for key in boot %}window["{{ key }}"] = {{ boot[key] | tojson }};{% endfor %}</script>
   <script src="/assets/frappe/node_modules/socket.io-client/dist/socket.io.min.js"></script>
   {% set main_js = import_map.imports.get("/assets/pibiassistant/aida/js/main.js") or "/assets/pibiassistant/aida/js/main.js?v=" ~ asset_version %}
   <script type="module" src="{{ main_js }}"></script>
+  {% endif %}
 </body>
 </html>

@@ -273,6 +273,10 @@ def send_message(
         access_check = can_use_pao()
         if not access_check.get("can_use"):
             frappe.throw(access_check.get("reason", _("Cannot use AIDA")))
+        from pibiassistant.pibiassistant_chat.api.privacy import has_acknowledged_privacy
+
+        if not has_acknowledged_privacy():
+            frappe.throw(_("Read and accept the AIDA privacy notice before sending messages."))
 
         aida_mode = is_aida_mode()
         if aida_mode:
@@ -469,6 +473,10 @@ def resume_interrupt(
         access_check = can_use_pao()
         if not access_check.get("can_use"):
             frappe.throw(access_check.get("reason", _("Cannot use AIDA")))
+        from pibiassistant.pibiassistant_chat.api.privacy import has_acknowledged_privacy
+
+        if not has_acknowledged_privacy():
+            frappe.throw(_("Read and accept the AIDA privacy notice before sending messages."))
 
         effective_client_type = client_type or "spa"
 
@@ -576,6 +584,10 @@ def continue_response(
         access_check = can_use_pao()
         if not access_check.get("can_use"):
             frappe.throw(access_check.get("reason", _("Cannot use AIDA")))
+        from pibiassistant.pibiassistant_chat.api.privacy import has_acknowledged_privacy
+
+        if not has_acknowledged_privacy():
+            frappe.throw(_("Read and accept the AIDA privacy notice before sending messages."))
 
         effective_client_type = client_type or "spa"
 

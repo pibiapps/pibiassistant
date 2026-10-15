@@ -13,6 +13,23 @@ this site.
 import frappe
 from frappe import _
 
+# User default holding when the user accepted the AIDA privacy notice
+PRIVACY_ACK_KEY = "pibiassistant_privacy_ack"
+
+
+def has_acknowledged_privacy(user=None) -> bool:
+    """True once the user has accepted the notice that the chat sends data to AIDA."""
+    return bool(frappe.defaults.get_user_default(PRIVACY_ACK_KEY, user or frappe.session.user))
+
+
+@frappe.whitelist(methods=["POST"])
+def acknowledge_privacy() -> dict:
+    """Record, once per user, that the AIDA privacy notice was read and accepted."""
+    if frappe.session.user == "Guest":
+        frappe.throw(_("Not permitted"), frappe.PermissionError)
+    frappe.defaults.set_user_default(PRIVACY_ACK_KEY, frappe.utils.now(), frappe.session.user)
+    return {"success": True}
+
 
 @frappe.whitelist(methods=["GET"])
 def export_my_data() -> dict:
