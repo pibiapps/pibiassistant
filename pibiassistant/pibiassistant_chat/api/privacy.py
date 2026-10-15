@@ -7,14 +7,11 @@
 Privacy and GDPR Data Subject Rights APIs.
 
 Export (Art. 20), erasure (Art. 17) and restriction (Art. 18) work on the data held on
-this site. The consent/config/rectification endpoints only existed for PA Cloud and are
-retired (HTTP 410).
+this site.
 """
 
 import frappe
 from frappe import _
-
-from pibiassistant.utils.retired import retired
 
 
 @frappe.whitelist(methods=["GET"])
@@ -208,28 +205,3 @@ def _set_processing_restricted_flag(user: str, restricted: bool) -> None:
             "processing_restricted",
             1 if restricted else 0,
         )
-
-
-@frappe.whitelist(methods=["POST"])
-def update_my_data(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["POST"])
-def update_my_consent(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["GET"])
-def get_privacy_config(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["POST"])
-def update_privacy_config(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["POST"])
-def save_initial_consent(*args, **kwargs):
-    retired()

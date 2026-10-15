@@ -1,20 +1,12 @@
-"""Profile field caps, transcription language, and the convert/transcribe gate."""
+"""Transcription language and the convert/transcribe gate."""
 
 import unittest
 from unittest.mock import MagicMock, patch
 
 import frappe
 
-from pibiassistant.pibiassistant_chat.api import aida, profile
+from pibiassistant.pibiassistant_chat.api import aida
 from pibiassistant.pibiassistant_chat.api.chat import helpers
-
-
-class TestProfileCaps(unittest.TestCase):
-    def test_over_long_field_is_a_validation_error(self):
-        with self.assertRaises(frappe.ValidationError):
-            profile.update_profile(about="x" * 2001)
-        with self.assertRaises(frappe.ValidationError):
-            profile.update_profile(display_name="x" * 141)
 
 
 class TestTranscriptionLanguage(unittest.TestCase):

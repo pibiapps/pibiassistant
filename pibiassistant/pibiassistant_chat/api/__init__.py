@@ -28,72 +28,19 @@ continue to resolve without any callsite changes.
 Modules
 -------
 - chat       — Streaming chat relay, session management
-- auth       — User registration, OAuth, MCP server connections
-- billing    — Subscription, payments, credits, quota, usage
-- settings   — Access checks, capabilities, registration, widget config
-- workflows  — Workflow CRUD, execution, scheduling, templates
-- documents  — Knowledge-base / RAG document APIs
-- prompts    — Prompt templates, suggested prompts
-- models     — AI model listing & preference
-- users      — Admin user management
-- team_instructions — Shared knowledge (editable RAG document)
-- events     — Streaming event history & tool stats
+- auth       — Identity helpers, OAuth callback, widget auth status
+- discovery  — Chat discovery banner and admin chat toggle
+- init       — SPA initialization
+- settings   — Access checks, widget config, uploads
+- prompts    — Prompt templates
+- models     — AI model listing
+- voice      — Voice transcription
 """
 
-# ── Analytics (Admin) ──────────────────────────────────────────────
-from .analytics import (
-    get_analytics_data,
-    get_conversation_analytics,
-    get_message_credits,
-)
-
-# ── Auth & Registration ─────────────────────────────────────────────
+# ── Auth ────────────────────────────────────────────────────────────
 from .auth import (
-    connect_aida_mcp_server,
-    disconnect_mcp_server,
     get_user_auth_status,
-    get_user_mcp_servers,
     oauth_callback,
-    reconnect_mcp_server,
-)
-
-# ── Billing & Subscription ──────────────────────────────────────────
-from .billing import (
-    add_user_seat,
-    cancel_scheduled_change,
-    cancel_subscription,
-    create_hosted_checkout,
-    downgrade_to_free,
-    download_invoice_pdf,
-    get_available_gateways,
-    get_billing_dashboard,
-    get_billing_details,
-    get_billing_history,
-    get_billing_page_data,
-    get_consumption_breakdown,
-    get_credit_balance,
-    get_expiring_credits,
-    get_invoices,
-    get_payment_instrument,
-    get_payment_methods,
-    get_plan_options,
-    get_quota_status,
-    get_subscription_status,
-    get_usage_history,
-    initiate_plan_upgrade,
-    preview_plan_pricing,
-    preview_seat_charge,
-    purchase_credits,
-    reactivate_subscription,
-    reauthorize_mandate,
-    remove_user_seat,
-    save_billing_details,
-    sync_subscription_status,
-    update_payment_method,
-    verify_payment,
-    verify_razorpay_credit_payment,
-    verify_razorpay_payment,
-    verify_seat_payment,
 )
 
 # ── Chat & Streaming ────────────────────────────────────────────────
@@ -121,143 +68,28 @@ from .discovery import (
     toggle_chat,
 )
 
-# ── Documents (Knowledge Base) ──────────────────────────────────────
-from .documents import (
-    delete_document,
-    get_document,
-    get_document_content,
-    get_storage_info,
-    list_chunks,
-    list_documents,
-    update_document_access,
-    upload_document,
-)
-
-# ── Events ───────────────────────────────────────────────────────────
-from .events import (
-    get_message_events,
-    get_tool_stats,
-)
-
 # ── SPA Initialization ─────────────────────────────────────────────
 from .init import initialize_spa
 
-# ── Marketplace ─────────────────────────────────────────────────────
-from .marketplace import (
-    approve_listing,
-    check_all_workflow_updates,
-    check_workflow_update,
-    delete_listing,
-    download_listing_as_json,
-    get_creator_stats,
-    get_listing,
-    import_listing,
-    list_listings,
-    list_my_listings,
-    list_pending_reviews,
-    publish_workflow,
-    rate_listing,
-    reject_listing,
-    report_listing,
-    update_listing,
-)
-
-# ── Memories (User Memory Viewer) ────────────────────────────────────
-from .memories import (
-    delete_all_memories,
-    delete_memory,
-    get_memory_stats,
-    get_memory_summary,
-    list_memories,
-    update_memory,
-)
-
 # ── Models ───────────────────────────────────────────────────────────
-from .models import (
-    get_available_models,
-    set_preferred_model,
-)
-
-# ── Profile ──────────────────────────────────────────────────────────
-from .profile import (
-    get_profile,
-    update_profile,
-)
+from .models import get_available_models
 
 # ── Prompts ──────────────────────────────────────────────────────────
 from .prompts import (
     get_prompt_templates,
     get_rendered_prompt,
-    get_suggested_prompts,
-    update_pinned_templates,
 )
 
 # ── Settings & Config ───────────────────────────────────────────────
 from .settings import (
-    accept_updated_terms,
     can_use_pao,
-    complete_email_verification,
     extract_screen_content,
-    get_ar_terms,
-    get_capabilities,
     get_aida_status,
-    get_plan_comparison,
-    get_registration_state,
     get_widget_settings,
-    poll_for_rotated_secret,
-    register_with_ar,
-    request_site_rebind,
-    reset_registration,
-    run_diagnostics,
     update_user_preference,
     upload_message_file,
-    validate_partner_code,
 )
 
-# ── Shared Knowledge ──────────────────────────────────────────────────
-from .team_instructions import (
-    get_shared_knowledge,
-    share_memory_to_knowledge,
-    update_shared_knowledge,
-)
-
-# ── Users (Admin) ────────────────────────────────────────────────────
-from .users import (
-    add_user,
-    deregister_user,
-    get_available_users,
-    get_member_audit_log,
-    get_my_credit_status,
-    get_user_limit_status,
-    invite_user,
-    list_invites,
-    list_users,
-    resend_invite,
-    revoke_invite,
-    set_user_credit_limit,
-    suspend_user,
-)
+# ── Voice ────────────────────────────────────────────────────────────
 from .voice import transcribe as voice_transcribe  # noqa: F401
 
-# ── Workflows ────────────────────────────────────────────────────────
-# Marketplace endpoints (list/get/import/rate/report/approve/reject/creator_stats/
-# pending_reviews) were moved to api/marketplace.py in chunk 4 of the marketplace
-# extraction. They are re-exported above from .marketplace.
-from .workflows import (
-    cancel_workflow_run,
-    create_workflow,
-    delete_workflow,
-    execute_workflow,
-    get_workflow,
-    get_workflow_audit_summary,
-    get_workflow_run,
-    list_user_tools,
-    list_workflow_runs,
-    list_workflows,
-    resolve_workflow_tools,
-    run_workflow_node,
-    set_workflow_schedule,
-    test_workflow_node,
-    update_workflow,
-    validate_workflow_graph,
-)

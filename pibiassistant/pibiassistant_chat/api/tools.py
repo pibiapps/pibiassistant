@@ -1,16 +1,9 @@
-# pibiAssistant - Retired endpoints (Tool preferences)
+# pibiAssistant - Tool listing helpers
 # AGPL-3.0 License
 
-"""Tool preferences: RETIRED.
-
-PA Cloud was retired and AIDA runs natively, so nothing here does anything.
-The dotted paths stay whitelisted for one release so external mobile / MCP
-clients get HTTP 410 with a clear message instead of a 404.
-"""
+"""Tools the plugin manager skipped, and the read-only map of tool names."""
 
 import frappe
-
-from pibiassistant.utils.retired import retired
 
 
 def _resolve_read_only_map(tool_names: list, registry) -> dict:
@@ -52,18 +45,3 @@ def get_skipped_tools():
     except Exception:
         pass
     return {"skipped_tools": getattr(pm, "skipped_tools", {})}
-
-
-@frappe.whitelist(methods=["GET"])
-def list_available_tools(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["GET"])
-def list_tool_preferences(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["POST"])
-def set_tool_preference(*args, **kwargs):
-    retired()

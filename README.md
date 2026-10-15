@@ -39,8 +39,8 @@ No requiere `bench restart` — el toggle se aplica inmediatamente.
 
 PA Cloud (registro, créditos, facturación, triggers de workflows) se ha
 retirado. AIDA funciona de forma nativa con las APIs de pibiCo, sin registro
-del sitio. Sus endpoints siguen presentes durante una versión y responden
-HTTP 410. `bench migrate` ejecuta el patch `remove_pa_cloud_leftovers`, que
+del sitio. Sus endpoints se han eliminado (antes respondían HTTP 410).
+`bench migrate` ejecuta el patch `remove_pa_cloud_leftovers`, que
 elimina los DocTypes `PA Workflow Trigger*` y las credenciales de tenant de
 `PA Chat Settings`; registra cuántas filas había y, si había datos, los
 guarda antes en `private/backups/pa_cloud_leftovers_*.json`.

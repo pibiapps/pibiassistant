@@ -2,17 +2,12 @@
 # Copyright (C) 2025 Paul Clinton
 # AGPL-3.0 License
 
-"""Identity helpers and the widget auth-status check.
-
-The PA Cloud account/MCP-server endpoints (connect/reconnect/disconnect and the user
-MCP server list) were retired and answer HTTP 410.
-"""
+"""Identity helpers and the widget auth-status check."""
 
 import frappe
 from frappe import _
 
 from pibiassistant.pibiassistant_chat.api._helpers import _aida_mode
-from pibiassistant.utils.retired import retired
 
 
 _FRAPPE_PLACEHOLDER_EMAILS = frozenset({"admin@example.com", "guest@example.com"})
@@ -112,23 +107,3 @@ def get_user_auth_status() -> dict:
         "has_mcp_servers": False,
         "message": _("AIDA is not configured on this site."),
     }
-
-
-@frappe.whitelist(methods=["POST"])
-def connect_aida_mcp_server(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["GET"])
-def get_user_mcp_servers(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["POST"])
-def reconnect_mcp_server(*args, **kwargs):
-    retired()
-
-
-@frappe.whitelist(methods=["POST"])
-def disconnect_mcp_server(*args, **kwargs):
-    retired()

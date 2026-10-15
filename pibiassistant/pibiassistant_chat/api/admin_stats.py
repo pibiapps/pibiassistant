@@ -65,11 +65,3 @@ def token_usage_summary() -> dict[str, Any]:
         "fieldtype": "Int",
         "route": ["aida", "billing"],
     }
-
-
-@frappe.whitelist(methods=["POST"])
-def reset_registration(*args, **kwargs):
-    """Retired with PA Cloud: answers HTTP 410 (alias of settings.registration.reset_registration)."""
-    from pibiassistant.utils.retired import retired
-
-    retired()

@@ -2,12 +2,10 @@
 # Copyright (C) 2025 Paul Clinton
 # AGPL-3.0 License
 
-"""AI model listing (set_preferred_model is retired)."""
+"""AI model listing."""
 
 import frappe
 from frappe import _
-
-from pibiassistant.utils.retired import retired
 
 from ._helpers import _aida_mode
 
@@ -55,8 +53,3 @@ def _aida_models():
             "fallback_chain_length": 0,
         },
     }
-
-
-@frappe.whitelist(methods=["POST"])
-def set_preferred_model(*args, **kwargs):
-    retired()
