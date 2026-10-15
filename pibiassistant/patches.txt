@@ -33,3 +33,6 @@ pibiassistant.patches.v3_0.recategorize_generate_document
 # Version 3.1.0 - Remove the schema PA Cloud left behind (workflow trigger DocTypes,
 # PA Chat Settings registration values). Logs row counts, dumps data before dropping.
 pibiassistant.patches.v3_1.remove_pa_cloud_leftovers
+
+# Version 3.2.0 - Block U: close risky access (DCR, code/SQL tools, write tools, MCP clients)
+pibiassistant.patches.v3_2.close_risky_access
