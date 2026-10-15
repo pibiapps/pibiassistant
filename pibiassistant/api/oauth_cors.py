@@ -121,7 +121,6 @@ def _set_allowed_cors():
 
     CONFIGURATION (in order of precedence):
     1. frappe.conf.oauth_cors_allowed_origins (site_config.json) - RECOMMENDED
-       Example: "oauth_cors_allowed_origins": "*"
        Example: "oauth_cors_allowed_origins": ["http://localhost:6274"]
 
     2. PA Core Settings > allowed_public_client_origins (EXPERIMENTAL)
@@ -138,11 +137,9 @@ def _set_allowed_cors():
     conf_origins = frappe.conf.get("oauth_cors_allowed_origins")
 
     if conf_origins:
-        # Use site_config setting
-        if conf_origins == "*":
-            frappe.local.allow_cors = "*"
-            frappe.conf.allow_cors = "*"
-        elif isinstance(conf_origins, (list, tuple)):
+        # Use site_config setting. No "*": these endpoints include the MCP one,
+        # which acts with the user's token; origins must be listed one by one.
+        if isinstance(conf_origins, (list, tuple)) and "*" not in conf_origins:
             frappe.local.allow_cors = list(conf_origins)
             frappe.conf.allow_cors = list(conf_origins)
         return
@@ -159,9 +156,7 @@ def _set_allowed_cors():
     allowed = [origin.strip() for origin in allowed if origin.strip()]
 
     if "*" in allowed:
-        # Set both for V15 and V16 compatibility
-        frappe.conf.allow_cors = "*"
-        frappe.local.allow_cors = "*"
+        frappe.logger().warning("allowed_public_client_origins: '*' is not accepted, list the origins")
     elif allowed:
         # Set both for V15 and V16 compatibility
         frappe.conf.allow_cors = allowed
