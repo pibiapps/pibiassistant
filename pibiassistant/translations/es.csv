@@ -10,26 +10,20 @@ A doctype is required,Se requiere un doctype
 A search query is required,Se requiere una consulta de búsqueda
 A search query or filters are required,Se requiere una consulta de búsqueda o filtros
 AIDA API Test Results,Resultados de la prueba de la API de AIDA
-AIDA API error {0}: {1},Error de la API de AIDA {0}: {1}
-AIDA API request timed out,La solicitud a la API de AIDA ha agotado el tiempo de espera
 AIDA Admin,Administración de AIDA
 AIDA Admin sections,Secciones de administración de AIDA
 AIDA Chat,Chat de AIDA
-AIDA Chat API is not configured. Go to PA Core Settings > AIDA Chat.,La API de chat de AIDA no está configurada. Ve a PA Core Settings > AIDA Chat.
 AIDA Chat disabled.,Chat de AIDA desactivado.
 AIDA Chat enabled.,Chat de AIDA activado.
 AIDA Chat is disabled.,El chat de AIDA está desactivado.
-AIDA Convert API is not configured,La API de conversión de AIDA no está configurada
 AIDA Server Disabled,Servidor AIDA desactivado
 AIDA Server Enabled,Servidor AIDA activado
 AIDA Settings,Ajustes de AIDA
-AIDA Voice API is not configured. Go to PA Core Settings > AIDA Chat.,La API de voz de AIDA no está configurada. Ve a PA Core Settings > AIDA Chat.
 "AIDA administration panel — tools, plugins and settings.","Panel de administración de AIDA: herramientas, plugins y configuración."
 AIDA could not answer right now. Please try again.,AIDA no ha podido responder en este momento. Inténtalo de nuevo.
 AIDA could not process the message. Please try again.,AIDA no ha podido procesar el mensaje. Inténtalo de nuevo.
 AIDA is connected to its own API services. No registration is required.,AIDA está conectada a sus propios servicios de API. No es necesario registrarse.
 AIDA is not configured. Ask your administrator to set it up in PA Core Settings.,AIDA no está configurada. Pide a tu administrador que la configure en PA Core Settings.
-AIDA is not enabled on this site,AIDA no está activada en este sitio
 AIDA is receiving too many requests. Please wait a moment and try again.,AIDA está recibiendo demasiadas solicitudes. Espera un momento e inténtalo de nuevo.
 AIDA is still answering the previous message. Wait for it to finish.,AIDA sigue respondiendo al mensaje anterior. Espera a que termine.
 AIDA mode: connected to api.espib.co,Modo AIDA: conectado a api.espib.co
@@ -43,7 +37,6 @@ API key for the voice transcription service (X-API-Key header),Clave de API del 
 API not configured,API no configurada
 Aborted,Abortado
 Access denied,Acceso denegado
-Access denied - administrator permissions required,Acceso denegado: se requieren permisos de administrador
 Action,Acción
 Actions,Acciones
 Active users,Usuarios activos
@@ -81,7 +74,6 @@ Archived,Archivado
 Archived conversation,Conversación archivada
 Archived conversations are removed from the cloud but kept locally.,Las conversaciones archivadas se eliminan de la nube pero se conservan localmente.
 Archived conversations older than this many days are permanently deleted. Active (non-archived) conversations are never auto-deleted. Minimum 30 days.,Las conversaciones archivadas con más de estos días se eliminan de forma permanente. Las conversaciones activas (no archivadas) nunca se eliminan automáticamente. Mínimo 30 días.
-Archived session not found,Sesión archivada no encontrada
 Are you sure you want to restore this version? Current content will be overwritten.,¿Seguro que quieres restaurar esta versión? Se sobrescribirá el contenido actual.
 Argument Name,Nombre del argumento
 "Argument name '{0}' must be a valid identifier (start with letter or underscore, contain only letters, numbers, underscores)","El nombre de argumento '{0}' debe ser un identificador válido (empezar por letra o guion bajo y contener solo letras, números y guiones bajos)"
@@ -105,7 +97,6 @@ Basic Information,Información básica
 Blocks,Bloques
 Brief description of this category,Breve descripción de esta categoría
 Cancel,Cancelar
-Cannot connect to AIDA API,No se puede conectar con la API de AIDA
 Cannot connect to AIDA right now. Please try again in a moment.,No se puede conectar con AIDA en este momento. Inténtalo de nuevo en un momento.
 Cannot delete category with {0} linked prompt template(s). Move or delete the prompts first.,No se puede eliminar una categoría con {0} plantilla(s) de prompt vinculada(s). Mueve o elimina primero los prompts.
 Cannot use AIDA,No se puede usar AIDA
@@ -136,12 +127,10 @@ Click to unpublish,Clic para despublicar
 Close,Cerrar
 Cloud Message ID,ID de mensaje en la nube
 Cloud Message ID for linking with streaming events,ID de mensaje en la nube para enlazar con eventos de streaming
-Cloud URL,URL de la nube
 Collect page diagnostics,Recopilar diagnósticos de la página
 Comma-separated list of allowed values for 'select' and 'multiselect' types,Lista separada por comas de valores permitidos para los tipos 'select' y 'multiselect'
 Completed {0} of 1 step,Completado {0} de 1 paso
 Completed {0} of {1} steps,Completados {0} de {1} pasos
-Configuration Error,Error de configuración
 Configure,Configurar
 Configure MCP (Model Context Protocol) server identity and capabilities. These values are reported to MCP clients during initialization and discovery.,Configura la identidad y las capacidades del servidor MCP (Model Context Protocol). Estos valores se comunican a los clientes MCP durante la inicialización y el descubrimiento.
 "Configure OAuth 2.0 settings for MCP clients (e.g., Claude Desktop, MCP Inspector)","Configura los ajustes de OAuth 2.0 para clientes MCP (p. ej., Claude Desktop, MCP Inspector)"
@@ -161,7 +150,6 @@ Context Type,Tipo de contexto
 Context URL,URL del contexto
 Continue your previous answer exactly where it stopped.,Continúa tu respuesta anterior exactamente donde se detuvo.
 Continuing previous response...,Continuando la respuesta anterior...
-Continuing truncated response.,Continuando la respuesta truncada.
 Controls which OAuth discovery endpoints are exposed. Most users should leave these enabled.,Controla qué endpoints de descubrimiento OAuth se exponen. La mayoría de los usuarios deberían dejarlos activados.
 Conversation,Conversación
 Convert API Key,Clave de API de conversión
@@ -178,11 +166,9 @@ Create New Version,Crear nueva versión
 Create a prompt template to expose it to MCP clients.,Crea una plantilla de prompt para exponerla a los clientes MCP.
 Create skill,Crear skill
 Create template,Crear plantilla
-Created By,Creado por
 Created new version: {0},Nueva versión creada: {0}
 Creating and managing documents,Crear y gestionar documentos
 Credits Used,Créditos usados
-Credits used from proxy subscription (proxy mode only),Créditos usados de la suscripción proxy (solo en modo proxy)
 Current status of installed plugins and available tools,Estado actual de los plugins instalados y las herramientas disponibles
 Custom Page,Página personalizada
 "Daily messages, last 30 days","Mensajes diarios, últimos 30 días"
@@ -244,7 +230,6 @@ Enable Dynamic Client Registration,Activar registro dinámico de clientes
 Enable Keyboard Shortcut,Activar atajo de teclado
 Enable Retention Cleanup,Activar limpieza por retención
 Enable a plugin in the Plugins tab to register tools.,Activa un plugin en la pestaña Plugins para registrar herramientas.
-"Enable automatic OAuth client registration for MCP tools. When enabled, tools like MCP Inspector can connect without manual OAuth client setup.","Activa el registro automático de clientes OAuth para herramientas MCP. Al activarlo, herramientas como MCP Inspector pueden conectarse sin configurar manualmente un cliente OAuth."
 Enable it,Actívalo
 Enable matching,Activar coincidencia
 Enable plugin,Activar plugin
@@ -285,9 +270,6 @@ Failed to disable MCP API: {0},No se ha podido desactivar la API MCP: {0}
 Failed to disable tools,No se han podido desactivar las herramientas
 Failed to enable MCP API: {0},No se ha podido activar la API MCP: {0}
 Failed to enable tools,No se han podido activar las herramientas
-Failed to get plugin info: {0},No se ha podido obtener la información del plugin: {0}
-Failed to get plugins: {0},No se han podido obtener los plugins: {0}
-Failed to get tools: {0},No se han podido obtener las herramientas: {0}
 Failed to load activity,No se ha podido cargar la actividad
 Failed to load plugins,No se han podido cargar los plugins
 Failed to load preview,No se ha podido cargar la vista previa
@@ -295,17 +277,11 @@ Failed to load prompt templates,No se han podido cargar las plantillas de prompt
 Failed to load skills,No se han podido cargar las skills
 Failed to load tools,No se han podido cargar las herramientas
 Failed to refresh plugin system: {0},No se ha podido refrescar el sistema de plugins: {0}
-Failed to refresh plugins: {0},No se han podido refrescar los plugins: {0}
-Failed to refresh tool registry: {0},No se ha podido refrescar el registro de herramientas: {0}
 Failed to save configuration,No se ha podido guardar la configuración
 Failed to update category,No se ha podido actualizar la categoría
 Failed to upload file: {0},No se ha podido subir el archivo: {0}
-Failed to {0} plugin '{1}',No se ha podido {0} el plugin '{1}'
-Failed to {0} plugin '{1}': {2},No se ha podido {0} el plugin '{1}': {2}
-Field '{0}' is not updatable via this endpoint,El campo '{0}' no se puede actualizar mediante este endpoint
 File content does not match declared type,El contenido del archivo no coincide con el tipo declarado
 File not found,Archivo no encontrado
-File size exceeds 10MB limit,El tamaño del archivo supera el límite de 10 MB
 File size exceeds 50MB limit,El tamaño del archivo supera el límite de 50 MB
 File type not allowed: {0},Tipo de archivo no permitido: {0}
 File uploaded successfully,Archivo subido correctamente
@@ -325,7 +301,6 @@ Generate Document Error,Error al generar el documento
 Generate Report Error,Error al generar el informe
 Generation Time (ms),Tiempo de generación (ms)
 Get DocType Info Error,Error al obtener la información del DocType
-Get Plugin Configurations Error,Error al obtener la configuración de los plugins
 Global Search Error,Error de búsqueda global
 Go to Settings,Ir a Ajustes
 Has Pending Interrupt,Tiene interrupción pendiente
@@ -350,10 +325,7 @@ Install plugins to start registering tools with the MCP server.,Instala plugins 
 Insufficient permissions,Permisos insuficientes
 Insufficient permissions to execute {0},Permisos insuficientes para ejecutar {0}
 Internal list of enabled plugin IDs,Lista interna de IDs de plugins activados
-Invalid API Key,Clave de API no válida
 Invalid Jinja2 syntax: {0},Sintaxis Jinja2 no válida: {0}
-Invalid action: {0},Acción no válida: {0}
-Invalid bearer token,Token bearer no válido
 Invalid call_id format,Formato de call_id no válido
 Invalid filename: must be 1-255 characters,Nombre de archivo no válido: debe tener entre 1 y 255 caracteres
 Invalid format string: {0},Cadena de formato no válida: {0}
@@ -363,7 +335,6 @@ JSON array of pinned prompt template names (max 5),Array JSON de nombres de plan
 Keyboard Shortcut,Atajo de teclado
 "Keyboard shortcut should include a modifier key (Ctrl, Alt, Shift, etc.)","El atajo de teclado debe incluir una tecla modificadora (Ctrl, Alt, Mayús, etc.)"
 LLM Metadata,Metadatos del LLM
-LLM Mode,Modo LLM
 Last Toggled At,Última alternancia
 Last Used,Último uso
 Last-writer-wins guard. Monotonically increasing per completed turn.,Protección de último escritor gana. Aumenta de forma monótona con cada turno completado.
@@ -374,7 +345,6 @@ Loading content...,Cargando contenido...
 Loading preview...,Cargando vista previa...
 Loading...,Cargando...
 "Local mirror of the cloud-side processing_restricted flag. Gates message persistence: when set, PA Chat Message rows are skipped.","Copia local del indicador processing_restricted de la nube. Controla la persistencia de mensajes: si está activo, se omiten las filas de PA Chat Message."
-Login required,Se requiere iniciar sesión
 Looking for something specific?,¿Buscas algo en concreto?
 MCP API endpoints disabled,API MCP desactivada
 MCP API is disabled in settings,La API MCP está desactivada en la configuración
@@ -391,7 +361,6 @@ MCP specification version this server implements. Currently supports 2025-06-18.
 MCP tool calls made during this message,Llamadas a herramientas MCP realizadas durante este mensaje
 Main MCP StreamableHTTP endpoint URL. Use this URL when connecting Claude Desktop or MCP Inspector.,URL del endpoint principal MCP StreamableHTTP. Usa esta URL al conectar Claude Desktop o MCP Inspector.
 Manage MCP tool plugins. Plugins extend the MCP server with additional tools and capabilities.,Gestiona los plugins de herramientas MCP. Los plugins amplían el servidor MCP con herramientas y capacidades adicionales.
-Manage the settings for the assistant Server.,Gestiona los ajustes del servidor del asistente.
 Max Context Tokens,Máximo de tokens de contexto
 Maximum tokens to use for page context,Máximo de tokens a usar para el contexto de la página
 Mermaid Diagram,Diagrama Mermaid
@@ -399,12 +368,10 @@ Message Order,Orden del mensaje
 Message Retention (days),Retención de mensajes (días)
 Message body cannot be empty,El cuerpo del mensaje no puede estar vacío
 Message is being processed. Response will be streamed via Socket.IO.,El mensaje se está procesando. La respuesta se enviará por Socket.IO.
-Message is required,Se requiere un mensaje
 Metadata,Metadatos
 Microphone access denied. Enable it in your browser settings.,Acceso al micrófono denegado. Actívalo en la configuración de tu navegador.
 Min Length,Longitud mínima
 Missing argument for format string: {0},Falta un argumento para la cadena de formato: {0}
-Missing bearer token,Falta el token bearer
 Missing dependencies: {0},Faltan dependencias: {0}
 Missing required argument: {0},Falta el argumento obligatorio: {0}
 Missing required field: {0},Falta el campo obligatorio: {0}
@@ -449,19 +416,15 @@ No valid recipients after filtering,No hay destinatarios válidos tras el filtra
 No version history available,No hay historial de versiones disponible
 Not Found,No encontrado
 Not Registered,No registrado
-Not authenticated,No autenticado
 Not configured,No configurado
 Not permitted,No permitido
 Number of days to retain audit logs. Logs older than this are automatically cleaned up daily. Set to 0 to disable automatic cleanup.,Número de días que se conservan los registros de auditoría. Los registros anteriores se eliminan automáticamente cada día. Pon 0 para desactivar la limpieza automática.
 OAuth,OAuth
 OAuth Configuration,Configuración de OAuth
 OAuth Discovery URL,URL de descubrimiento OAuth
-OAuth client already registered for this device with a different redirect_uri. Contact an administrator to reset.,Ya hay un cliente OAuth registrado para este dispositivo con un redirect_uri distinto. Contacta con un administrador para restablecerlo.
 OAuth/OIDC discovery endpoint for auto-configuration. MCP clients use this to discover authentication endpoints.,Endpoint de descubrimiento OAuth/OIDC para la autoconfiguración. Los clientes MCP lo usan para descubrir los endpoints de autenticación.
 One-line description shown in MCP resource listings and skill discovery,Descripción de una línea mostrada en los listados de recursos MCP y en el descubrimiento de skills
-Only System Manager can export debug bundles,Solo un System Manager puede exportar paquetes de depuración
 Only System Managers can access billing features,Solo los System Manager pueden acceder a las funciones de facturación
-Only System Managers can view AIDA admin data.,Solo los System Manager pueden ver los datos de administración de AIDA.
 Only an PA Admin or System Manager can create a skill that is not Draft/Private,Solo un PA Admin o un System Manager puede crear una skill que no sea Borrador/Privada
 Only an PA Admin or System Manager can mark a skill as a system skill,Solo un PA Admin o un System Manager puede marcar una skill como skill del sistema
 Only an PA Admin or System Manager can publish or share this skill,Solo un PA Admin o un System Manager puede publicar o compartir esta skill
@@ -469,7 +432,6 @@ Only same-site http(s) navigation allowed,Solo se permite la navegación http(s)
 Opaque signed session blob from AR (zero-retention). PA never parses it.,Blob de sesión firmado y opaco desde AR (retención cero). PA nunca lo interpreta.
 Open AIDA,Abrir AIDA
 Open AIDA in a new tab,Abrir AIDA en una pestaña nueva
-Open AIDA to start chatting.,Abre AIDA para empezar a chatear.
 Open full assistant,Abrir asistente completo
 Open in DocType,Abrir en DocType
 Opens the full AIDA assistant.,Abre el asistente completo de AIDA.
@@ -488,7 +450,6 @@ PA Chat Banner Dismissal,Descarte del banner de PA Chat
 PA Chat Message,Mensaje de PA Chat
 PA Chat Session State,Estado de sesión de PA Chat
 PA Chat Settings,Ajustes de PA Chat
-PA Chat Usage Log,Registro de uso de PA Chat
 PA Chat User Preferences,Preferencias de usuario de PA Chat
 PA Core Settings,Ajustes de PA Core
 PA Core Settings updated successfully.,Ajustes de PA Core actualizados correctamente.
@@ -510,8 +471,6 @@ Pending Approvals Query Error,Error al consultar las aprobaciones pendientes
 Per-conversation correlation id. Rows sharing this id belong to the same MCP session.,Identificador de correlación por conversación. Las filas con este mismo ID pertenecen a la misma sesión MCP.
 "Per-model usage for delegating (multi-model) turns: [{model_id, role, credits, input_tokens, output_tokens}]. Null for single-model turns.","Uso por modelo en turnos con delegación (multimodelo): [{model_id, role, credits, input_tokens, output_tokens}]. Nulo en turnos de un solo modelo."
 Permission Denied,Permiso denegado
-Permission Error,Error de permisos
-Ping failed: {0},Error en el ping: {0}
 Pinned,Fijados
 Pinned Prompt Templates,Plantillas de prompt fijadas
 Please add at least one role when using 'Restrict to Listed Roles' mode,Añade al menos un rol al usar el modo 'Restringir a roles listados'
@@ -521,17 +480,11 @@ Please select a Tool Category when override is enabled,Selecciona una categoría
 Please specify roles to share with when visibility is 'Shared',Indica los roles con los que compartir cuando la visibilidad es 'Compartida'
 Plugin '{0}' disabled successfully,Plugin '{0}' desactivado correctamente
 Plugin '{0}' enabled successfully,Plugin '{0}' activado correctamente
-Plugin '{0}' not found,Plugin '{0}' no encontrado
 Plugin Configuration,Configuración de plugins
-Plugin Discovery Error,Error de descubrimiento de plugins
-Plugin Info Error,Error de información del plugin
 Plugin Name,Nombre del plugin
 Plugin Refresh Error,Error al refrescar plugins
 Plugin Status,Estado de los plugins
-Plugin Status Error,Error de estado de plugins
-Plugin Toggle Error,Error al alternar plugin
 Plugin disabled,Plugin desactivado
-Plugin discovery completed,Descubrimiento de plugins completado
 Plugin system refreshed successfully.<br>Found {0} tools from {1} plugins.<br>Plugins: {2} enabled out of {3} discovered.,Sistema de plugins refrescado correctamente.<br>Se han encontrado {0} herramientas en {1} plugins.<br>Plugins: {2} activados de {3} descubiertos.
 Plugin {0} disabled successfully,Plugin {0} desactivado correctamente
 Plugin {0} enabled successfully,Plugin {0} activado correctamente
@@ -549,7 +502,6 @@ Private: Only owner can access. Shared: Specific roles can access. Public: All u
 Privileged,Privilegiado
 Processing Restricted (GDPR Art. 18),Tratamiento restringido (art. 18 RGPD)
 Processing your request...,Procesando tu solicitud...
-Profile updated,Perfil actualizado
 Prompt Category,Categoría de prompt
 Prompt ID,ID de prompt
 Prompt ID '{0}' already exists,El ID de prompt '{0}' ya existe
@@ -565,7 +517,6 @@ Publish skill,Publicar skill
 Published,Publicado
 Python traceback captured for unhandled exceptions,Traceback de Python capturado en excepciones no controladas
 Quick actions,Acciones rápidas
-Quota Exceeded,Cuota superada
 Rate limit exceeded. Please try again in {0} seconds.,Límite de solicitudes superado. Inténtalo de nuevo en {0} segundos.
 Raw,Sin procesar
 Re-authorization Required,Se requiere reautorización
@@ -578,7 +529,6 @@ Refresh Models,Refrescar modelos
 Refresh Plugin System,Refrescar sistema de plugins
 Refresh dashboard,Refrescar panel
 Registered,Registrado
-Registration Error,Error de registro
 Regular expression pattern for validation (optional),Patrón de expresión regular para la validación (opcional)
 Reject,Rechazar
 Rejected,Rechazado
@@ -588,7 +538,6 @@ Rendering Engine,Motor de renderizado
 Report Filter Discovery Error,Error al descubrir filtros del informe
 Report List Error,Error al listar informes
 Report Requirements Error,Error en los requisitos del informe
-Report: {0},Informe: {0}
 Request exceeded maximum time (5 minutes),La solicitud ha superado el tiempo máximo (5 minutos)
 Required,Obligatorio
 Resolved in another tab,Resuelto en otra pestaña
@@ -672,7 +621,6 @@ System skills are created during installation and cannot be deleted,Las skills d
 System skills cannot be deleted,Las skills del sistema no se pueden eliminar
 System templates are created during installation and cannot be deleted,Las plantillas del sistema se crean durante la instalación y no se pueden eliminar
 System templates cannot be deleted,Las plantillas del sistema no se pueden eliminar
-Takes less than a minute.,Lleva menos de un minuto.
 Target DocType,DocType de destino
 Target Document,Documento de destino
 Target Information,Información de destino
@@ -696,7 +644,6 @@ The Frappe app that provides this tool,La app de Frappe que proporciona esta her
 "The MCP tool name this skill provides guidance for (e.g., 'list_documents')","El nombre de la herramienta MCP para la que esta skill ofrece orientación (p. ej., 'list_documents')"
 "The PA widget did not respond. It may be closed, on a page where it is not mounted, or the user navigated away. Continue without browser data.","El widget de PA no ha respondido. Puede estar cerrado, estar en una página donde no está montado o el usuario ha navegado a otra página. Continúa sin datos del navegador."
 The assistant needs your approval,El asistente necesita tu aprobación
-The audio file is too large.,El archivo de audio es demasiado grande.
 "The browser started the operation but did not finish in time. If capturing a screenshot, retry with full_page=false or a narrower selector.","El navegador ha iniciado la operación pero no ha terminado a tiempo. Si estás capturando una pantalla, reintenta con full_page=false o con un selector más acotado."
 The message is too long (maximum {0} characters).,El mensaje es demasiado largo (máximo {0} caracteres).
 The plugin that provides this tool,El plugin que proporciona esta herramienta
@@ -706,10 +653,8 @@ The template this version was derived from,La plantilla de la que deriva esta ve
 The user did not respond to the approval prompt in time. Ask them whether to try again rather than retrying automatically.,El usuario no ha respondido a tiempo a la solicitud de aprobación. Pregúntale si quiere reintentar en lugar de reintentar automáticamente.
 There is nothing pending to approve in this conversation.,No hay nada pendiente de aprobar en esta conversación.
 Thinking...,Pensando...
-This OAuth client is not allowed to use create_web_session,Este cliente OAuth no tiene permiso para usar create_web_session
 This feature is not available in AIDA mode.,Esta función no está disponible en el modo AIDA.
 "This is a system template and cannot be modified. Use ""Duplicate as Private"" to create your own version.","Esta es una plantilla del sistema y no se puede modificar. Usa ""Duplicar como privado"" para crear tu propia versión."
-This method is only meant for developer mode,Este método solo está pensado para el modo desarrollador
 This month,Este mes
 "This skill is published to other users, so only an PA Admin or System Manager can change {0}. Set the status back to Draft (or the visibility to Private) first, or ask an admin to make the change.","Esta skill está publicada para otros usuarios, así que solo un PA Admin o un System Manager puede cambiar {0}. Vuelve a poner el estado en Borrador (o la visibilidad en Privada) primero, o pide a un administrador que haga el cambio."
 This template has no parameters.,Esta plantilla no tiene parámetros.
@@ -717,9 +662,6 @@ Time,Hora
 Tip: Click the expand button to open in a larger window,Consejo: haz clic en el botón de expandir para abrir en una ventana más grande
 Tip: Use Shift+Enter for multi-line messages,Consejo: usa Mayús+Intro para mensajes de varias líneas
 Tip: You can attach files for context-aware assistance,Consejo: puedes adjuntar archivos para obtener ayuda con más contexto
-Tokens (Completion),Tokens (completado)
-Tokens (Prompt),Tokens (prompt)
-Tokens (Total),Tokens (total)
 Tool,Herramienta
 Tool '{0}' {1},Herramienta '{0}': {1}
 Tool Cache Refresh Error,Error al refrescar la caché de herramientas
@@ -727,15 +669,10 @@ Tool Calls,Llamadas a herramientas
 Tool Category,Categoría de herramienta
 Tool Execution Error,Error de ejecución de la herramienta
 Tool Name,Nombre de la herramienta
-Tool Registry Error,Error del registro de herramientas
-Tool Registry Refresh Error,Error al refrescar el registro de herramientas
 Tool Timeout,Tiempo de espera de la herramienta agotado
-Tool Toggle Error,Error al alternar herramienta
 Tool Usage,Uso de herramientas
 Tool calls will appear here.,Las llamadas a herramientas aparecerán aquí.
-Tool configuration not found: {0},Configuración de herramienta no encontrada: {0}
 Tool configuration saved,Configuración de la herramienta guardada
-Tool registry refreshed,Registro de herramientas refrescado
 Tool registry view mode,Modo de vista del registro de herramientas
 Tools,Herramientas
 Transcribing…,Transcribiendo…
@@ -758,7 +695,6 @@ Unknown browser tool state,Estado de la herramienta del navegador desconocido
 Unknown error,Error desconocido
 Unknown error occurred,Se ha producido un error desconocido
 Unknown or expired browser tool call_id,call_id de herramienta del navegador desconocido o caducado
-Unsupported audio file type.,Tipo de archivo de audio no admitido.
 Unused arguments: {0},Argumentos sin usar: {0}
 Updated At,Actualizado el
 Updated just now,Actualizado ahora mismo
@@ -771,20 +707,16 @@ Use Count,Número de usos
 Used {0}x,Usada {0} veces
 User,Usuario
 User stopped this stream before it finished. Partial content is kept.,El usuario detuvo esta transmisión antes de que terminara. Se conserva el contenido parcial.
-User {0} does not exist,El usuario {0} no existe
 Using {0}...,Usando {0}...
-Validation Error,Error de validación
 Validation Pattern,Patrón de validación
 Validation Rules,Reglas de validación
 "Variable name used in template (e.g., 'analysis_type'). Must be a valid Python identifier.","Nombre de variable usado en la plantilla (p. ej., 'analysis_type'). Debe ser un identificador de Python válido."
-Verification failed,Verificación fallida
 Version History,Historial de versiones
 Version Information,Información de versión
 Version Notes,Notas de la versión
 Version does not belong to this prompt,La versión no pertenece a este prompt
 Version restored successfully,Versión restaurada correctamente
 View Full Session,Ver sesión completa
-View Session Messages,Ver mensajes de la sesión
 View all,Ver todo
 View in full assistant,Ver en el asistente completo
 View skill content,Ver contenido de la skill
@@ -825,7 +757,6 @@ You can only cancel your own conversation,Solo puedes cancelar tu propia convers
 You can only continue your own conversation,Solo puedes continuar tu propia conversación
 You do not have permission to access the document this file is attached to,No tienes permiso para acceder al documento al que está adjunto este archivo
 You do not have permission to manage PA Chat.,No tienes permiso para gestionar PA Chat.
-You do not have permission to use AIDA.,No tienes permiso para usar AIDA.
 You don't have permission to access this prompt,No tienes permiso para acceder a este prompt
 You don't have permission to access this skill,No tienes permiso para acceder a esta skill
 You're all set,Todo listo
@@ -839,29 +770,23 @@ assistant Server Settings,Ajustes del servidor del asistente
 call_id is required,Se requiere call_id
 content is required,Se requiere el contenido
 conversion failed,la conversión ha fallado
-create_web_session requires OAuth Bearer authentication,create_web_session requiere autenticación OAuth Bearer
 disabled,desactivado
 enabled,activado
-file_url is required,Se requiere file_url
 interrupt_response is required,Se requiere interrupt_response
-message_id is required,Se requiere message_id
 name is required,Se requiere name
 ollama,ollama
 openai,openai
 prompt_name is required,Se requiere prompt_name
 purpose='link_value' needs a doctype — the Link field's target.,purpose='link_value' necesita un doctype: el destino del campo Link.
-redirect_uri must use paomobile:// or match the site origin,redirect_uri debe usar paomobile:// o coincidir con el origen del sitio
 replace,reemplazar
 supplementary,complementario
 tokens/s,tokens/s
 {0} AIDA service(s) with problems,{0} servicio(s) de AIDA con problemas
 {0} list,Lista de {0}
-{0} of {1} tools updated,{0} de {1} herramientas actualizadas
 "{0} providers, {1} models loaded","{0} proveedores, {1} modelos cargados"
 {0} tools match,{0} herramientas coinciden
 AIDA returned an empty answer. Please try again.,AIDA devolvió una respuesta vacía. Inténtalo de nuevo.
 The answer was cut off before it finished. Please try again.,La respuesta se cortó antes de terminar. Inténtalo de nuevo.
-The message is too long.,El mensaje es demasiado largo.
 Invalid session,Sesión no válida
 Back to Desk,Volver al escritorio
 Recent Chats,Chats recientes
@@ -1034,10 +959,8 @@ Submit Document,Validar documento
 Invalid request parameters,Parámetros de solicitud no válidos
 Invalid pagination parameter,Parámetro de paginación no válido
 Error resuming the interrupted response. Please try again.,Error al reanudar la respuesta interrumpida. Inténtalo de nuevo.
-Error continuing the response. Please try again.,Error al continuar la respuesta. Inténtalo de nuevo.
 I ran the lookups but could not compose an answer. These are the raw results:,He hecho las consultas pero no he podido redactar una respuesta. Estos son los resultados en bruto:
 AIDA is not configured.,AIDA no está configurado.
-The file is too large.,El archivo es demasiado grande.
 AIDA is now connected to your ERP. You can ask questions about your business data in plain language and act on the answers.,AIDA ya está conectada a tu ERP. Ahora puedes hacer preguntas sobre tus datos de negocio en lenguaje natural y actuar sobre las respuestas.
 Three things you can try,Tres cosas que puedes probar
 Show me my top 10 customers by revenue,Muéstrame mis 10 mejores clientes por facturación
@@ -1050,8 +973,6 @@ The pibiCo team,El equipo de pibiCo
 {0} on {1},{0} el {1}
 Tool '{0}' not found,Herramienta '{0}' no encontrada
 Tool '{0}' {1} successfully,Herramienta '{0}' {1} correctamente
-Failed to toggle {0} tools,No se pudieron cambiar {0} herramientas
-Successfully {0} {1} tools,{1} herramientas {0} correctamente
 Invalid category. Must be one of: {0},Categoría no válida. Debe ser una de: {0}
 Error querying tools: {0},Error al consultar las herramientas: {0}
 No tools found matching {0},No se encontraron herramientas que coincidan con {0}
@@ -1104,7 +1025,6 @@ A field or filter names a column that does not exist on this DocType. Check the 
 Missing required fields: {0},Faltan campos obligatorios: {0}
 Not found: {0},No encontrado: {0}
 Could not load the AIDA models. Please try again.,No se pudieron cargar los modelos de AIDA. Inténtalo de nuevo.
-No messages found for this session,No se han encontrado mensajes de esta sesión
 Generated on {0},Generado el {0}
 DocType {0} not found,No se encontró el DocType {0}
 You do not have access to AIDA. Ask an administrator for the PA User role.,No tienes acceso a AIDA. Pide a un administrador el rol PA User.
@@ -1153,7 +1073,6 @@ A dashboard chart named '{0}' already exists. Choose another name.,Ya existe un 
 "aggregate_function must be Count, Sum or Average","aggregate_function debe ser Count, Sum o Average"
 A dashboard named '{0}' already exists. Choose another name.,Ya existe un panel llamado '{0}'. Elige otro nombre.
 Connection checks and usage statistics are visible to System Managers only.,Las comprobaciones de conexión y las estadísticas de uso solo son visibles para los administradores del sistema.
-Failed to enable assistant MCP API,No se pudo habilitar la API MCP del asistente
 Failed to disable assistant MCP API,No se pudo deshabilitar la API MCP del asistente
 Failed to enable MCP API,No se pudo habilitar la API MCP
 Failed to disable MCP API,No se pudo deshabilitar la API MCP
@@ -1169,7 +1088,6 @@ Failed to cleanup assistant logs,No se pudieron limpiar los registros del asiste
 "The file data is not valid base64.","Los datos del archivo no son base64 válido."
 "Error uploading file. Please try again.","Error al subir el archivo. Inténtalo de nuevo."
 "New: AIDA by pibiCo","Novedad: AIDA de pibiCo"
-"PA Cloud was retired. AIDA now runs natively, this endpoint no longer does anything.",PA Cloud se ha retirado. AIDA funciona ahora de forma nativa y este endpoint ya no hace nada.
 AIDA is not configured on this site.,AIDA no está configurado en este sitio.
 Rename a document,Renombrar un documento
 Rename Document,Renombrar documento
@@ -1190,26 +1108,11 @@ At most {0} documents can be attached.,Se pueden adjuntar como máximo {0} docum
 Each attached document needs a doctype and a name.,Cada documento adjunto necesita un doctype y un nombre.
 The attachments are larger than 15 MB.,Los adjuntos superan los 15 MB.
 Provider,Proveedor
-Slug,Identificador
 API key,Clave API
 Base URL,URL base
-Default model,Modelo por defecto
-Other models,Otros modelos
-Deployment,Despliegue
-API version,Versión de API
-Timeout (seconds),Tiempo de espera (segundos)
-Max output tokens,Máximo de tokens de salida
-Supports tools,Admite herramientas
 Test connection,Probar conexión
-Load models,Cargar modelos
 Models,Modelos
-Limits,Límites
 Label,Etiqueta
-Empty uses the provider name,Si está vacío se usa el nombre del proveedor
-One key for the whole site,Una clave para todo el sitio
-Leave empty to use the official endpoint,Déjelo vacío para usar el punto de acceso oficial
-One model (Azure: deployment) per line,Un modelo (Azure: despliegue) por línea
-0 uses the provider default,0 usa el valor por defecto del proveedor
 Document conversion is not configured. Ask your administrator to set the Convert API in PA Core Settings.,La conversión de documentos no está configurada. Pida a su administrador que configure la API de conversión en PA Core Settings.
 Voice dictation is not configured. Ask your administrator to set the Voice API in PA Core Settings.,El dictado por voz no está configurado. Pida a su administrador que configure la API de voz en PA Core Settings.
 Search,Buscar
@@ -1220,7 +1123,6 @@ Files,Ficheros
 File,Fichero
 Kind,Tipo
 No files,Sin ficheros
-Choose a .skill file,Elige un fichero .skill
 "A .skill package is a zip with SKILL.md and optional references/, assets/ and scripts/ folders. Scripts and templates are stored for MCP clients to read or run on their side; this server never runs them.","Un paquete .skill es un zip con SKILL.md y, opcionalmente, las carpetas references/, assets/ y scripts/. Los scripts y las plantillas se guardan para que los clientes MCP los lean o ejecuten por su lado; este servidor nunca los ejecuta."
 Reading the package...,Leyendo el paquete...
 The package could not be read.,No se ha podido leer el paquete.
@@ -1262,7 +1164,6 @@ Source,Origen
 Package SHA-256,SHA-256 del paquete
 Has Files,Tiene ficheros
 Frontmatter,Frontmatter
-Get skill file,Obtener fichero de skill
 A plain SKILL.md file works too.,También sirve un fichero SKILL.md suelto.
 "Choose a .skill, .zip or SKILL.md file","Elige un fichero .skill, .zip o SKILL.md"
 AIDA privacy notice,Aviso de privacidad de AIDA
