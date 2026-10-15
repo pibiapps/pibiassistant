@@ -92,6 +92,9 @@ def _summary(file_doc) -> dict:
 def attach_content(doctype: str, name: str, filename: str, content: bytes, is_private: bool = True) -> dict:
     check_target(doctype, name)
     cleaned = validate_content(filename, content)
+    # an XML file served from /files can be rendered as XHTML with script: never public
+    if cleaned.lower().endswith(".xml"):
+        is_private = True
     file_doc = frappe.get_doc(
         {
             "doctype": "File",

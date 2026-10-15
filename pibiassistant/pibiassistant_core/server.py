@@ -139,14 +139,12 @@ def get_server_instance() -> assistantServer:
     return _server_instance
 
 
-@frappe.whitelist(allow_guest=False)
 def enable_api():
     """Enable the assistant MCP API"""
     server = get_server_instance()
     return server.enable()
 
 
-@frappe.whitelist(allow_guest=False)
 def disable_api():
     """Disable the assistant MCP API"""
     server = get_server_instance()
@@ -154,13 +152,11 @@ def disable_api():
 
 
 # Legacy functions for backward compatibility
-@frappe.whitelist(allow_guest=False)
 def start_server():
     """Legacy: Enable the assistant MCP API"""
     return enable_api()
 
 
-@frappe.whitelist(allow_guest=False)
 def get_server_status():
     """Get server status"""
     server = get_server_instance()

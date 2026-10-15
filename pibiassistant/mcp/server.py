@@ -219,9 +219,8 @@ class MCPServer:
         try:
             data = request.get_json(force=True)
         except Exception as e:
-            frappe.logger().error(
-                f"MCP Parse Error: {str(e)}, Raw data: {request.get_data(as_text=True)[:500]}"
-            )
+            # length only: the body can carry tool arguments with personal data
+            frappe.logger().error(f"MCP Parse Error: {e!s}, body length: {len(request.get_data())}")
             return self._error_response(response, None, -32700, "Parse error")
 
         if not isinstance(data, dict):

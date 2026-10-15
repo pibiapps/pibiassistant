@@ -45,7 +45,6 @@ class PAAuditLog(Document):
             self.timestamp = now()
 
 
-@frappe.whitelist()
 def get_audit_statistics():
     """Get audit statistics for dashboard"""
     today = frappe.utils.today()

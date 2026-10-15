@@ -107,14 +107,12 @@ def get_prompt_count_by_category():
     Returns:
         dict: Category name to prompt count mapping
     """
-    counts = frappe.db.sql(
-        """
-        SELECT category, COUNT(*) as count
-        FROM `tabPrompt Template`
-        WHERE category IS NOT NULL AND category != ''
-        GROUP BY category
-    """,
-        as_dict=True,
+    # get_list, not raw SQL: only the templates the user may see are counted
+    counts = frappe.get_list(
+        "Prompt Template",
+        filters={"category": ["is", "set"]},
+        fields=["category", "count(name) as count"],
+        group_by="category",
     )
 
     return {c.category: c.count for c in counts}

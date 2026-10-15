@@ -211,6 +211,9 @@ def get_socket_session() -> dict:
     can't share cookies between fetch() and socket.io-client, so this endpoint
     returns the sid value explicitly.
     """
+    # Only for the AIDA Mobile app: in the browser the sid cookie is HttpOnly,
+    # and this would hand it to any script running on the page.
+    _assert_mobile_oauth_request()
     return {
         "sid": frappe.session.sid,
         "user": frappe.session.user,
