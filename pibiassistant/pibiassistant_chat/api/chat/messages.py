@@ -38,8 +38,10 @@ from ..chat.relay import (
 # unbounded ``threading.Thread`` spawning (AIDA-H14). Workers are daemon
 # so they don't block process shutdown. Overflow currently queues inside
 # the executor — bounded-queue rejection is a documented follow-up.
+# 4 per gunicorn worker: each relay thread opens its own database connection, and
+# 20 x 25 workers could exhaust MariaDB's max_connections (151 on this server).
 _MAX_MESSAGE_CHARS = 32000
-_relay_pool = ThreadPoolExecutor(max_workers=20, thread_name_prefix="pao-relay")
+_relay_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="pao-relay")
 
 
 def _flag(value) -> bool:
@@ -399,6 +401,9 @@ def send_message(
     # frappe.PermissionError does not subclass ValidationError, so the blanket
     # handler below would mask the ownership refusal as a generic error.
     except frappe.PermissionError:
+        # the turn lock would otherwise stay taken for _TURN_LOCK_TTL (10 min)
+        if turn_held:
+            release_turn(session_id)
         raise
     except frappe.ValidationError:
         if turn_held:
@@ -514,6 +519,9 @@ def resume_interrupt(
     # frappe.PermissionError does not subclass ValidationError, so the blanket
     # handler below would mask the ownership refusal as a generic error.
     except frappe.PermissionError:
+        # the turn lock would otherwise stay taken for _TURN_LOCK_TTL (10 min)
+        if turn_held:
+            release_turn(session_id)
         raise
     except frappe.ValidationError:
         if turn_held:
@@ -621,6 +629,9 @@ def continue_response(
     # frappe.PermissionError does not subclass ValidationError, so the blanket
     # handler below would mask the ownership refusal as a generic error.
     except frappe.PermissionError:
+        # the turn lock would otherwise stay taken for _TURN_LOCK_TTL (10 min)
+        if turn_held:
+            release_turn(session_id)
         raise
     except frappe.ValidationError:
         if turn_held:
