@@ -40,3 +40,4 @@ pibiassistant.patches.v3_2.clear_audit_output
 pibiassistant.patches.v3_2.remove_aida_mobile_clients
 pibiassistant.patches.v3_2.remove_direct_llm_providers
 pibiassistant.patches.v3_2.remove_code_execution_settings
+pibiassistant.patches.v3_2.set_custom_field_modules

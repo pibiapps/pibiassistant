@@ -40,16 +40,16 @@ import frappe
 #
 # The redirect out is a top-level navigation, which no directive here
 # governs: `form-action` restricts form submissions, not `window.location`,
-# and `navigate-to` is not set. Stripe keeps its frame hosts because the
-# Customer Portal is still opened directly from billing settings.
+# and `navigate-to` is not set. Billing is gone with PA Cloud, so no Stripe host
+# is allow-listed either.
 _CSP_POLICY = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com; "
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "img-src 'self' data: blob: https:; "
     "font-src 'self' data: https://fonts.gstatic.com; "
     "connect-src 'self' wss: ws: https:; "
-    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com; "
+    "frame-src 'self'; "
     "frame-ancestors 'self'; "
     "base-uri 'self'; "
     "form-action 'self'"

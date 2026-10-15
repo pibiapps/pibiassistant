@@ -26,6 +26,9 @@ app_description = "AI Assistant for Frappe/ERPNext by pibiCo"
 app_logo_url = "/assets/pibiassistant/images/pibiassistant_mark.svg"
 app_email = "pibico.sl@gmail.com"
 app_license = "AGPL-3.0"
+
+# get_account_balance, get_stock_balance and the fiscal-year hint of the chat use ERPNext
+required_apps = ["erpnext"]
 app_version = app_version
 
 # Includes in <head>
@@ -264,9 +267,7 @@ fixtures = [
     # endpoint, since utils/auth.check_assistant_enabled fails closed).
     {
         "doctype": "Custom Field",
-        "filters": {
-            "name": ["in", ["User-assistant_enabled", "File-pa_pending_chat_attachment"]]
-        },
+        "filters": {"module": ["in", ["pibiAssistant Core", "pibiAssistant Chat"]]},
     },
     {"doctype": "Role", "filters": {"role_name": ["in", ["PA User", "PA Admin"]]}},
     # System prompt templates - these are installed via after_migrate hook
@@ -429,7 +430,7 @@ add_to_apps_screen = [
         "name": "AIDA",
         "logo": "/assets/pibiassistant/images/pibiassistant_mark.svg",
         "title": "AIDA",
-        "route": "/desk/pa-admin",
+        "route": "/app/pa-admin",
         "has_permission": "pibiassistant.pibiassistant_chat.api.settings.access.can_use_pao",
     }
 ]
@@ -478,10 +479,6 @@ scheduler_events["daily"].extend(
         "pibiassistant.pibiassistant_chat.scheduler.attachment_sweep.sweep_orphan_chat_attachments",
     ]
 )
-
-default_log_clearing_doctypes = {
-    "Error Log": 30,
-}
 
 user_data_fields = [
     {"doctype": "PA Chat Message", "filter_by": "user", "strict": False},
