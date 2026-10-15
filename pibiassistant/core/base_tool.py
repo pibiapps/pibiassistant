@@ -510,7 +510,9 @@ class BaseTool(ABC):
             else:
                 actual_tool_output = result
 
-            sanitized_output = self._sanitize_data(actual_tool_output)
+            # A successful output holds the business data the tool read (personal data
+            # included): the audit keeps who did what, not the data. Failures keep the error.
+            sanitized_output = None if status == "Success" else self._sanitize_data(actual_tool_output)
 
             log_tool_execution(
                 tool_name=self.name,
