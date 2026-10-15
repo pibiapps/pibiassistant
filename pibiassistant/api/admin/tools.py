@@ -209,42 +209,6 @@ def _parse_json_list(value):
     return value, None
 
 
-@frappe.whitelist(methods=["POST"])
-def bulk_toggle_tools(tool_names: list | str, enabled: bool):
-    """
-    Enable or disable multiple tools at once.
-
-    Args:
-        tool_names: List of tool names to toggle
-        enabled: True to enable, False to disable
-
-    Returns:
-        Success status with details
-    """
-    frappe.only_for(["System Manager", "PA Admin"])
-    tool_names, error = _parse_json_list(tool_names)
-    if error:
-        return {"success": False, "toggled": [], "failed": [], "message": error}
-
-    results = {"success": True, "toggled": [], "failed": []}
-
-    for tool_name in tool_names:
-        result = toggle_tool(tool_name, enabled)
-        if result.get("success"):
-            results["toggled"].append(tool_name)
-        else:
-            results["failed"].append({"name": tool_name, "error": result.get("message")})
-
-    if results["failed"]:
-        results["success"] = False
-        results["message"] = _("Failed to toggle {0} tools").format(len(results['failed']))
-    else:
-        action = "enabled" if enabled else "disabled"
-        results["message"] = _("Successfully {0} {1} tools").format(action, len(results['toggled']))
-
-    return results
-
-
 def _matching_tool_names(category: str = None, plugin_name: str = None) -> list:
     """Names of discovered tools matching category/plugin, with or without a configuration row."""
     from pibiassistant.core.tool_registry import get_tool_registry

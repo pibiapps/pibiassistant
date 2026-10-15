@@ -88,6 +88,4 @@ class AssistantLogger:
 # Global logger instances
 logger = AssistantLogger("pibiassistant")
 api_logger = AssistantLogger("pibiassistant.api")
-tools_logger = AssistantLogger("pibiassistant.tools")
-server_logger = AssistantLogger("pibiassistant.server")
 

@@ -14,7 +14,6 @@ ALLOW = {"can_use": True}
 class TestValidation(unittest.TestCase):
     def setUp(self):
         for p in (
-            patch(f"{MOD}.is_aida_mode", return_value=True),
             patch("pibiassistant.pibiassistant_chat.api.settings.can_use_pao", return_value=ALLOW),
             patch.object(messages, "_assert_session_owner"),
             patch.object(messages, "_relay_pool"),

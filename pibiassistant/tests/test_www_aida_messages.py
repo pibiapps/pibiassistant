@@ -2,8 +2,6 @@
 
 from unittest.mock import patch
 
-import frappe
-
 from pibiassistant.pibiassistant_chat.aida_mode import is_aida_mode
 from pibiassistant.tests.base_test import BaseAssistantTest
 from pibiassistant.www import aida as www_aida
@@ -35,9 +33,6 @@ class TestIsAidaMode(BaseAssistantTest):
         with patch("frappe.utils.password.get_decrypted_password", side_effect=RuntimeError("boom")):
             self.assertFalse(is_aida_mode())
 
-    def test_key_set_means_aida_and_no_cloud_client(self):
-        from pibiassistant.pibiassistant_chat.pa_cloud_client import get_pa_cloud_client
-
+    def test_key_set_means_aida(self):
         with patch("frappe.utils.password.get_decrypted_password", return_value="k"):
             self.assertTrue(is_aida_mode())
-            self.assertIsNone(get_pa_cloud_client())

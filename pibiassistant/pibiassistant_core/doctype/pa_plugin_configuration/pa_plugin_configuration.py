@@ -9,7 +9,6 @@
 """PA Plugin Configuration DocType for individual plugin enable/disable control."""
 
 import frappe
-from frappe import _
 from frappe.model.document import Document
 
 
@@ -52,71 +51,3 @@ class PAPluginConfiguration(Document):
 
         # Also clear the PA Core Settings cache (for backward compatibility)
         frappe.clear_document_cache("PA Core Settings", "PA Core Settings")
-
-
-@frappe.whitelist(methods=["GET"])
-def get_plugin_enabled_status(plugin_name: str) -> dict:
-    """
-    Check if a plugin is enabled.
-
-    Args:
-        plugin_name: Name of the plugin
-
-    Returns:
-        Dict with enabled status
-    """
-    frappe.only_for(["System Manager", "PA Admin"])
-
-    try:
-        if frappe.db.exists("PA Plugin Configuration", plugin_name):
-            enabled = frappe.db.get_value("PA Plugin Configuration", plugin_name, "enabled")
-            return {
-                "plugin_name": plugin_name,
-                "enabled": bool(enabled),
-                "exists": True,
-            }
-        else:
-            # Plugin not configured yet - default to enabled
-            return {
-                "plugin_name": plugin_name,
-                "enabled": True,
-                "exists": False,
-                "note": "No configuration exists - using default (enabled)",
-            }
-    except Exception as e:
-        frappe.log_error(title=_("Plugin Status Error"), message=str(e))
-        return {
-            "plugin_name": plugin_name,
-            "enabled": True,  # Default to enabled on error
-            "error": str(e),
-        }
-
-
-@frappe.whitelist(methods=["GET"])
-def get_all_plugin_configurations() -> dict:
-    """
-    Get all plugin configurations.
-
-    Returns:
-        Dict with list of plugin configurations
-    """
-    frappe.only_for(["System Manager", "PA Admin"])
-
-    try:
-        configs = frappe.get_all(
-            "PA Plugin Configuration",
-            fields=[
-                "plugin_name",
-                "display_name",
-                "enabled",
-                "description",
-                "discovered_at",
-                "last_toggled_at",
-            ],
-            order_by="plugin_name",
-        )
-
-        return {"success": True, "configurations": configs}
-    except Exception as e:
-        frappe.log_error(title=_("Get Plugin Configurations Error"), message=str(e))
-        return {"success": False, "error": str(e), "configurations": []}

@@ -14,7 +14,7 @@ own file, since the original flat module exceeded 1,600 lines):
 - ``helpers``   — non-whitelisted internal helpers shared by both
                   paths (socket emit, AIDA Message persistence,
                   GDPR-restriction check)
-- ``sessions``  — list / history / archive / continue endpoints
+- ``sessions``  — list / history / archive endpoints
 
 Every public endpoint and the internal helpers consumed by tests are
 re-exported here so the dotted whitelist path
@@ -45,7 +45,6 @@ from pibiassistant.pibiassistant_chat.api.chat.hitl import (
 )
 from pibiassistant.pibiassistant_chat.api.chat.messages import (
     _relay_pool,
-    continue_response,
     resume_interrupt,
     send_message,
 )
@@ -54,13 +53,7 @@ from pibiassistant.pibiassistant_chat.api.chat.relay import (
     _relay_ar_stream,
 )
 from pibiassistant.pibiassistant_chat.api.chat.sessions import (
-    archive_all_conversations,
     archive_session,
-    clear_all_conversations,
-    continue_archived_session,
-    create_session,
-    delete_session,
-    get_archived_sessions,
     get_session_history,
     get_user_sessions,
 )

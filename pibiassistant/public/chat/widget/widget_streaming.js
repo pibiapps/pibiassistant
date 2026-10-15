@@ -1153,10 +1153,6 @@ window.PAOWidgetStreaming = {
 			args: {
 				session_id: widget.session_id,
 				interrupt_response: JSON.stringify(interruptResponses),
-				message_id: widget.current_message_id || null,
-				// Omitting this defaults AR to "spa", which flips client_type
-				// mid-turn and rebuilds the agent holding the pause.
-				client_type: "widget",
 			},
 			callback: () => {
 				// Replace each card with its resolved indicator.

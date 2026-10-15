@@ -54,7 +54,6 @@ class TestSendDefersExtraction(unittest.TestCase):
     def test_aida_send_returns_before_any_conversion(self):
         user_msg = SimpleNamespace(name="MSG-1")
         with (
-            patch(f"{MOD}.is_aida_mode", return_value=True),
             patch("pibiassistant.pibiassistant_chat.api.settings.can_use_pao", return_value={"can_use": True}),
             patch.object(messages, "_assert_session_owner"),
             patch.object(messages, "_relay_pool") as pool,
@@ -68,12 +67,7 @@ class TestSendDefersExtraction(unittest.TestCase):
                 "pibiassistant.pibiassistant_chat.doctype.pa_chat_message.pa_chat_message.PAChatMessage.create_message",
                 return_value=user_msg,
             ),
-            patch(
-                "pibiassistant.pibiassistant_chat.doctype.pa_chat_session_state.pa_chat_session_state."
-                "PAChatSessionState.load_wire",
-                return_value=None,
-            ),
-            patch.object(messages, "_extract_file_attachments", side_effect=AssertionError("ran in the request")),
+            patch.object(helpers, "_extract_file_attachments", side_effect=AssertionError("ran in the request")),
         ):
             started = time.monotonic()
             result = messages.send_message("ZZ-defer", "resume esto", file_urls='["/files/a.pdf"]')
@@ -128,7 +122,6 @@ class TestInterruptResponseShape(unittest.TestCase):
         )
         with (
             patch(f"{MOD}.acquire_turn_waiting") as lock,
-            patch(f"{MOD}.is_aida_mode", return_value=True),
             patch.object(messages, "_assert_session_owner"),
         ):
             for payload in bad:

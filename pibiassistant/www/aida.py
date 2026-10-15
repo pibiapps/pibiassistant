@@ -6,7 +6,6 @@ import frappe
 import frappe.sessions
 import frappe.utils
 
-from pibiassistant.pibiassistant_chat.api._helpers import _aida_mode
 from pibiassistant.pibiassistant_chat.gate import is_chat_enabled
 from pibiassistant.pibiassistant_chat.utils.security_headers import apply_spa_headers
 from pibiassistant.utils.asset_versions import module_import_map
@@ -16,7 +15,7 @@ no_cache = 1
 
 def get_context(context):
     """
-    Context provider for the pibiAssistant AIDA Vue.js frontend
+    Context provider for the AIDA SPA (/aida)
     """
     # Runtime gate: when PA Chat is disabled the SPA route returns 404.
     # The route itself is registered unconditionally so toggling chat on
@@ -25,8 +24,7 @@ def get_context(context):
         raise frappe.PageDoesNotExistError
 
     # Security: CSP, X-Frame-Options, Referrer-Policy for the SPA shell.
-    # Applied to all /aida/* routes since conversations.py and
-    # settings.py re-export this get_context unchanged.
+    # Applied to all /aida/* routes (website_route_rules map them here).
     apply_spa_headers()
 
     # Require authentication
@@ -51,23 +49,6 @@ def get_context(context):
     return context
 
 
-@frappe.whitelist(methods=["POST"])
-def get_context_for_dev():
-    """Development mode context for hot reload.
-
-    AIDA-M4: previously allowed ``allow_guest=True`` behind a
-    ``developer_mode`` gate. Misconfigured staging/prod often leaves
-    ``developer_mode=1`` on, which would expose ``get_boot()`` (csrf_token,
-    socketio port, session user) to unauthenticated callers. The boot
-    payload is already only useful for logged-in users during Vite HMR, so
-    requiring session auth closes the hole without affecting the intended
-    workflow.
-    """
-    if not frappe.conf.developer_mode:
-        frappe.throw(frappe._("This method is only meant for developer mode"))
-    return get_boot()
-
-
 def get_boot():
     """
     Get boot data for the frontend
@@ -87,7 +68,6 @@ def get_boot():
         "aida_messages": get_messages(lang),
         "theme": theme,
         "socketio_port": frappe.conf.get("socketio_port") or 9000,
-        "aida_mode": _aida_mode(),
         "aida_tz": _system_timezone(),
         "can_use": _can_use_aida(),
     }

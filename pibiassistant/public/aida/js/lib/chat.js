@@ -177,7 +177,6 @@ export function sendMessage({ text = "", fileUrls = [], files = [] } = {}) {
     message: body,
     ...(model && model !== "auto" ? { model_id: model } : {}),
     ...(fileUrls.length ? { file_urls: JSON.stringify(fileUrls) } : {}),
-    client_type: "spa",
   }).catch((err) => {
       if (store.get().streaming.key !== bubble.key) return;
       clearTimers();
@@ -228,8 +227,6 @@ export function respondApproval(messageKey, toolId, response) {
     .post("resume_interrupt", {
       session_id: activeSessionId,
       interrupt_response: JSON.stringify(responsesFor(decided)),
-      message_id: msg.messageId || null,
-      client_type: "spa",
       ...(selectedModel && selectedModel !== "auto" ? { model_id: selectedModel } : {}),
     })
     .catch((err) => {

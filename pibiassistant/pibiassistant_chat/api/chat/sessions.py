@@ -2,7 +2,7 @@
 # Copyright (C) 2025 Paul Clinton
 # AGPL-3.0 License
 
-"""Session lifecycle endpoints — list, history, archive, continue."""
+"""Session endpoints — list, history, archive."""
 
 import frappe
 from frappe import _
@@ -12,7 +12,6 @@ from pibiassistant.pibiassistant_chat.doctype.pa_chat_session_state.pa_chat_sess
 )
 
 from .._helpers import _safe_error, _validate_session_id
-from .._untrusted import wrap_untrusted
 
 
 def _int_param(value, default: int, low: int, high: int | None = None) -> int:
@@ -84,13 +83,13 @@ def get_user_sessions(limit: int = 20) -> list:
     """
     limit = _int_param(limit, 20, 1, 100)
     try:
-        return _sessions_with_previews(frappe.session.user, 0, limit, _("New conversation"))
+        return _sessions_with_previews(frappe.session.user, limit)
     except Exception as e:
         frappe.log_error(title="AIDA Sessions Error", message=f"Error getting user sessions: {e!s}")
         return []
 
 
-def _sessions_with_previews(user: str, archived: int, limit: int, empty_preview: str) -> list:
+def _sessions_with_previews(user: str, limit: int) -> list:
     from frappe.query_builder.functions import Substring
     from pypika.functions import Count, Max, Min
 
@@ -104,7 +103,7 @@ def _sessions_with_previews(user: str, archived: int, limit: int, empty_preview:
             Count(FM.name).as_("message_count"),
         )
         .where(FM.user == user)
-        .where(FM.is_archived == archived)
+        .where(FM.is_archived == 0)
         .groupby(FM.session_id)
         .orderby("last_activity", order=frappe.qb.desc)
         .limit(limit)
@@ -138,42 +137,17 @@ def _sessions_with_previews(user: str, archived: int, limit: int, empty_preview:
             content = row.content or ""
             preview_map[row.session_id] = content[:100] + ("..." if len(content) > 100 else "")
     for session in sessions:
-        session["preview"] = preview_map.get(session["session_id"], empty_preview)
+        session["preview"] = preview_map.get(session["session_id"], _("New conversation"))
     return sessions
-
-
-@frappe.whitelist(methods=["POST"])
-def create_session() -> dict:
-    """
-    Create a new chat session for the current user.
-
-    Returns:
-            dict: Session information with session_id
-    """
-    import uuid
-
-    try:
-        session_id = str(uuid.uuid4())
-        return {
-            "success": True,
-            "session_id": session_id,
-            "user": frappe.session.user,
-            "created": frappe.utils.now(),
-        }
-    except Exception as e:
-        frappe.log_error(title="AIDA Session Create Error", message=f"Error creating session: {e!s}")
-        return {"success": False, "error": _safe_error(e, "AIDA Session Create Error")}
 
 
 @frappe.whitelist(methods=["POST"])
 def archive_session(session_id: str) -> dict:
     """
-    Archive a conversation locally and drop its zero-retention state blob.
+    Archive a conversation of the current user.
 
-    The local PA Chat Messages are preserved (marked is_archived=1) so the
-    user retains their data on their own instance. Under the stateless default
-    AR holds no conversation to delete, so cleanup is purely local: archive the
-    rows and drop the session-state blob.
+    The PA Chat Messages are kept (marked is_archived=1) and the session's
+    PA Chat Session State row (its AIDA conversation id) is dropped.
 
     Args:
             session_id: The session ID to archive
@@ -199,8 +173,7 @@ def archive_session(session_id: str) -> dict:
             update_modified=False,
         )
 
-        # Delete-with-messages: drop the zero-retention session blob so it never
-        # outlives the conversation it belongs to (no separate TTL).
+        # The conversation id must not outlive the conversation it belongs to.
         PAChatSessionState.delete_for_sessions(session_id)
 
         return {"success": True, "archived_count": count}
@@ -208,168 +181,3 @@ def archive_session(session_id: str) -> dict:
     except Exception as e:
         frappe.log_error(title="AIDA Session Archive Error", message=f"Error archiving session: {e!s}")
         return {"success": False, "error": _safe_error(e, "AIDA Session Archive Error")}
-
-
-@frappe.whitelist(methods=["POST"])
-def delete_session(session_id: str) -> dict:
-    """
-    Archive a session (backward compatibility wrapper for mobile).
-
-    Calls archive_session() internally — local data is preserved,
-    AR-side data is hard-deleted.
-    """
-    return archive_session(session_id)
-
-
-@frappe.whitelist(methods=["POST"])
-def archive_all_conversations() -> dict:
-    """
-    Archive all conversations for the current user.
-
-    Marks all local PA Chat Messages as archived and drops each session's
-    zero-retention state blob. Under the stateless default AR holds no
-    conversation to delete, so cleanup is purely local.
-
-    Returns:
-            dict: Success status with count of archived messages
-    """
-    try:
-        user = frappe.session.user
-
-        # Get distinct session IDs before archiving
-        session_ids = frappe.get_all(
-            "PA Chat Message",
-            filters={"user": user, "is_archived": 0, "session_id": ["is", "set"]},
-            pluck="session_id",
-            distinct=True,
-            limit_page_length=0,
-        )
-
-        if not session_ids:
-            return {"success": True, "archived_count": 0}
-
-        archived_count = frappe.db.count("PA Chat Message", {"user": user, "is_archived": 0})
-
-        # Archive all local messages
-        frappe.db.set_value(
-            "PA Chat Message",
-            {"user": user, "is_archived": 0},
-            "is_archived",
-            1,
-            update_modified=False,
-        )
-
-        # Delete-with-messages: drop every zero-retention session blob in one
-        # pass. Without this, bulk "Archive all" orphans every state row.
-        PAChatSessionState.delete_for_sessions(session_ids)
-
-        return {"success": True, "archived_count": archived_count}
-
-    except Exception as e:
-        frappe.log_error(title="AIDA Archive All Error", message=f"Error archiving conversations: {e!s}")
-        return {"success": False, "error": _safe_error(e, "AIDA Archive All Error")}
-
-
-@frappe.whitelist(methods=["POST"])
-def clear_all_conversations() -> dict:
-    """Backward compatibility — now archives instead of deleting."""
-    return archive_all_conversations()
-
-
-@frappe.whitelist(methods=["GET"])
-def get_archived_sessions(limit: int = 50) -> list:
-    """
-    Get user's archived chat sessions.
-
-    Returns:
-            list: Archived sessions with session_id, preview, started, last_activity
-    """
-    limit = _int_param(limit, 50, 1, 100)
-    try:
-        sessions = _sessions_with_previews(frappe.session.user, 1, limit, _("Archived conversation"))
-        for session in sessions:
-            session["is_archived"] = True
-        return sessions
-
-    except Exception as e:
-        frappe.log_error(
-            title="AIDA Archived Sessions Error", message=f"Error getting archived sessions: {e!s}"
-        )
-        return []
-
-
-@frappe.whitelist(methods=["POST"])
-def continue_archived_session(old_session_id: str) -> dict:
-    """
-    Create a new session with context from an archived conversation.
-
-    Loads recent messages from the archived session and formats them as
-    a context addendum that can be passed as system_prompt_addendum on
-    the first message in the new session, giving the agent prior context.
-
-    Args:
-            old_session_id: The archived session to continue from
-
-    Returns:
-            dict: { new_session_id, context_addendum }
-    """
-    import uuid
-
-    _validate_session_id(old_session_id)
-    try:
-        user = frappe.session.user
-
-        # Load recent messages from the archived session
-        messages = frappe.get_all(
-            "PA Chat Message",
-            filters={
-                "session_id": old_session_id,
-                "user": user,
-                "is_archived": 1,
-            },
-            fields=["role", "content", "creation"],
-            order_by="creation desc",
-            limit_page_length=20,
-        )
-
-        if not messages:
-            return {"success": False, "error": _("Archived session not found")}
-
-        # Reverse to chronological order
-        messages.reverse()
-
-        # Build context addendum from message history.
-        # Wrap the transcript in an untrusted envelope so the LLM doesn't
-        # treat archived USER/ASSISTANT lines as instructions
-        # (AIDA-H15 / AIDA-M10 prompt injection via history).
-        history_lines = []
-        for msg in messages:
-            content = (msg.content or "")[:2000]
-            role_label = "USER" if msg.role == "user" else "ASSISTANT"
-            history_lines.append(f"{role_label}: {content}")
-
-        transcript = "\n\n".join(history_lines)
-        context_addendum = (
-            "## Prior Conversation Context\n"
-            "The user is continuing a previous conversation. "
-            "Here is the recent history:"
-            + wrap_untrusted(transcript, kind="prior_conversation")
-            + "\nContinue naturally from this context. "
-            "The user may reference things discussed above."
-        )
-
-        # Create a new session
-        new_session_id = str(uuid.uuid4())
-
-        return {
-            "success": True,
-            "new_session_id": new_session_id,
-            "context_addendum": context_addendum,
-            "messages_included": len(messages),
-        }
-
-    except Exception as e:
-        frappe.log_error(
-            title="AIDA Continue Archived Error", message=f"Error continuing archived session: {e!s}"
-        )
-        return {"success": False, "error": _safe_error(e, "AIDA Continue Archived Error")}

@@ -14,14 +14,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""PA Chat Session State — the single client-held session blob per session.
+"""PA Chat Session State — one row per chat session.
 
-Zero-retention conversations: AR keeps nothing in its DB; the only copy of
-conversation state lives in this row as an opaque, signed, gzipped blob. PA
-stores and round-trips it but NEVER parses it (``state_blob`` / ``state_sig``
-are handled opaquely). The blob is deleted together with its messages — there
-is no separate TTL — by ``archive_session``, ``archive_all_conversations`` and
-the retention scheduler, so it can never outlive the conversation it belongs to.
+AIDA keeps the session's AIDA conversation id here (see
+``api/chat/aida_stream.set_conversation_id``). The row is deleted together with
+its messages by ``archive_session`` and the retention scheduler, so it never
+outlives the conversation it belongs to.
 """
 
 import frappe
@@ -29,98 +27,14 @@ from frappe.model.document import Document
 
 
 class PAChatSessionState(Document):
-    """One signed session blob per session. Last-writer-wins by ``turn_seq``."""
-
-    @staticmethod
-    def upsert(session_id, user, wire, has_pending_interrupt=False):
-        """Persist the latest signed session blob for ``session_id``.
-
-        ``wire`` is the opaque AR wire form ``{blob, sig, format_version}``.
-        The signed envelope carries an inner ``turn_seq``, but PA must not
-        parse the blob to read it — so we only trust a top-level ``turn_seq``
-        when AR surfaces one, and otherwise fall back to a PA-side monotonic
-        counter (relay writes for a session are serialized, so stored + 1 is a
-        correct last-writer-wins ordering). A stale write (turn_seq <= stored)
-        is dropped so an out-of-order relay cannot regress state.
-        """
-        if not wire or not wire.get("blob"):
-            return
-
-        name = frappe.db.exists("PA Chat Session State", {"session_id": session_id})
-        stored = (frappe.db.get_value("PA Chat Session State", name, "turn_seq") or 0) if name else 0
-
-        wire_turn_seq = wire.get("turn_seq")
-        turn_seq = int(wire_turn_seq) if wire_turn_seq is not None else stored + 1
-
-        if name and turn_seq <= stored:
-            return  # stale, drop
-
-        values = {
-            "turn_seq": turn_seq,
-            "state_blob": wire["blob"],
-            "state_sig": wire.get("sig"),
-            "format_version": wire.get("format_version", 1),
-            "has_pending_interrupt": int(has_pending_interrupt),
-            "updated_at": frappe.utils.now(),
-        }
-
-        if name:
-            frappe.db.set_value("PA Chat Session State", name, values)
-        else:
-            frappe.get_doc(
-                {
-                    "doctype": "PA Chat Session State",
-                    "session_id": session_id,
-                    "user": user,
-                    **values,
-                }
-            ).insert(ignore_permissions=True)
-        frappe.db.commit()  # nosemgrep: frappe-manual-commit — background relay thread, explicit commit required.
-
-    @staticmethod
-    def persist_safe(session_id, user, wire, has_pending_interrupt=False):
-        """Best-effort blob persist for the relay's stream_complete path.
-
-        Blob persistence is the *only* copy of conversation state, but it must
-        never break the visible chat: a failed upsert (e.g. an oversized blob
-        hitting max_allowed_packet, an InnoDB lock/timeout, a transient DB
-        error) must not turn a fully generated, already-persisted assistant
-        response into a stream_error. So we swallow and log. The log is
-        content-free (session_id + traceback only) — this is a zero-retention
-        feature; no blob/transcript/message text may ever be logged.
-        """
-        try:
-            PAChatSessionState.upsert(session_id, user, wire, has_pending_interrupt=has_pending_interrupt)
-        except Exception:
-            frappe.log_error(
-                title="PA zero-retention blob persist failed",
-                message=f"session_id={session_id}",
-            )
-
-    @staticmethod
-    def load_wire(session_id):
-        """Return the stored wire form for ``session_id`` or ``None``."""
-        row = frappe.db.get_value(
-            "PA Chat Session State",
-            {"session_id": session_id},
-            ["state_blob", "state_sig", "format_version", "turn_seq"],
-            as_dict=True,
-        )
-        if not row or not row.state_blob:
-            return None
-        return {
-            "blob": row.state_blob,
-            "sig": row.state_sig,
-            "format_version": row.format_version,
-            "turn_seq": row.turn_seq,
-        }
+    """One state row per session."""
 
     @staticmethod
     def delete_for_sessions(session_ids):
         """Delete state rows for one or many ``session_id`` values.
 
-        Used by archive, bulk-archive, and the retention cleanup so the blob
-        never outlives its messages (delete-with-messages, no separate TTL).
+        Used by archive and the retention cleanup so the row never outlives
+        its messages (delete-with-messages, no separate TTL).
         """
         if not session_ids:
             return

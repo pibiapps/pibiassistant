@@ -16,8 +16,6 @@
 
 """
 PA Chat User Preferences - Per-user UI settings.
-
-Note: Quota management is handled by AR, not locally.
 """
 
 import frappe
@@ -43,18 +41,3 @@ class PAChatUserPreferences(Document):
             valid_modifiers = ["Ctrl", "Alt", "Shift", "Meta", "Cmd"]
             if not any(mod in self.keyboard_shortcut for mod in valid_modifiers):
                 frappe.msgprint(_("Keyboard shortcut should include a modifier key (Ctrl, Alt, Shift, etc.)"))
-
-    @staticmethod
-    def get_or_create_preferences(user=None):
-        """Get or create user preferences"""
-        if not user:
-            user = frappe.session.user
-
-        # Check if preferences exist
-        if frappe.db.exists("PA Chat User Preferences", user):
-            return frappe.get_doc("PA Chat User Preferences", user)
-
-        # Create new preferences (UI settings only)
-        doc = frappe.get_doc({"doctype": "PA Chat User Preferences", "user": user})
-        doc.insert(ignore_permissions=True)
-        return doc

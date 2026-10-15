@@ -14,8 +14,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from typing import Any, Dict
-
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -45,16 +43,6 @@ class PACoreSettings(Document):
         # Plugin validation is handled by plugin manager
         pass
 
-    def enable_assistant_api(self):
-        """Enable the assistant MCP API"""
-        try:
-            server = assistantServer()
-            server.enable()
-
-        except Exception as e:
-            frappe.log_error(title=_("Failed to enable assistant MCP API"), message=str(e))
-            raise
-
     def disable_assistant_api(self):
         """Disable the assistant MCP API"""
         try:
@@ -64,29 +52,6 @@ class PACoreSettings(Document):
         except Exception as e:
             frappe.log_error(title=_("Failed to disable assistant MCP API"), message=str(e))
             raise
-
-    @frappe.whitelist()
-    def get_mcp_server_info(self):
-        """Get MCP server information (for backward compatibility with MCP Inspector)"""
-        from pibiassistant import hooks
-
-        frappe_url = frappe.utils.get_url()
-        return {
-            "mcp_endpoint": f"{frappe_url}/api/method/pibiassistant.api.pa_endpoint.handle_mcp",
-            "mcp_transport": "StreamableHTTP",
-            "mcp_protocol_version": "2025-03-26",
-            "server_enabled": self.server_enabled,
-            "server_info": {
-                "name": hooks.app_name,
-                "version": hooks.app_version,
-                "description": hooks.app_description,
-                "title": hooks.app_title,
-                "publisher": hooks.app_publisher,
-            },
-        }
-
-    # SSE Bridge methods removed - SSE transport is deprecated
-    # Use StreamableHTTP (OAuth-based) transport instead
 
     @frappe.whitelist()
     def refresh_plugins(self):
@@ -229,40 +194,3 @@ class PACoreSettings(Document):
                 "success": False,
                 "html": f"<div class='pa-ps__error' role='alert'>{frappe.utils.escape_html(_('Error loading plugin status'))}: {frappe.utils.escape_html(str(e))}</div>",
             }
-
-    @frappe.whitelist()
-    def toggle_plugin(self, plugin_name: str, action: str) -> Dict[str, Any]:
-        """Enable or disable a plugin"""
-        from pibiassistant.utils.plugin_manager import PluginError, get_plugin_manager
-
-        if action not in ("enable", "disable"):
-            frappe.throw(_("Invalid action: {0}").format(action))
-
-        try:
-            plugin_manager = get_plugin_manager()
-            if action == "enable":
-                result = plugin_manager.enable_plugin(plugin_name)
-                message = _("Plugin '{0}' enabled successfully").format(plugin_name)
-            else:
-                result = plugin_manager.disable_plugin(plugin_name)
-                message = _("Plugin '{0}' disabled successfully").format(plugin_name)
-        except PluginError as e:
-            frappe.throw(str(e))
-        except Exception as e:
-            frappe.log_error(title=frappe._("Plugin Toggle Error"), message=str(e))
-            frappe.throw(frappe._("Failed to {0} plugin '{1}': {2}").format(action, plugin_name, str(e)))
-
-        if not result:
-            frappe.throw(_("Failed to {0} plugin '{1}'").format(action, plugin_name))
-        frappe.msgprint(message)
-        return {"success": True, "message": message}
-
-
-# SSE Bridge API endpoints removed - SSE transport is deprecated
-# Use StreamableHTTP (OAuth-based) transport instead
-
-
-def get_context(context):
-    context.title = _("assistant Server Settings")
-    context.docs = _("Manage the settings for the assistant Server.")
-    context.settings = frappe.get_doc("PA Core Settings")

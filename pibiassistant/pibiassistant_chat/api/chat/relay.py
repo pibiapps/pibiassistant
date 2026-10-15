@@ -72,20 +72,10 @@ def _relay_ar_interrupt_resume(
     interrupt_response,
     user,
     site,
-    client_type=None,
-    message_id=None,
-    session_state=None,
     restricted=False,
     model_id=None,
-    web_search=None,
-    thinking_enabled=None,
 ):
-    """Resume an interrupted AIDA turn with the user's approval responses.
-
-    Runs in a background thread. ``client_type`` / ``session_state`` /
-    ``web_search`` / ``thinking_enabled`` are accepted for call-site
-    compatibility with ``messages.resume_interrupt`` and are unused by AIDA.
-    """
+    """Resume an interrupted AIDA turn with the user's approval responses (background thread)."""
     frappe.init(site=site)
     frappe.connect()
     # Background-thread context re-establishment: `user` propagated from the
@@ -168,37 +158,27 @@ def _relay_ar_interrupt_resume(
 
 def _relay_ar_stream(
     session_id,
-    full_prompt,
     original_message,
     context,
     message_name,
     user,
     site,
     model_id=None,
-    attachments=None,
     system_prompt_addendum=None,
-    client_type=None,
-    session_state=None,
     restricted=False,
-    continue_from_message_id=None,
-    web_search=None,
-    thinking_enabled=None,
     extract_files=False,
 ):
-    """Relay one AIDA turn (new message or continuation) to the SPA via Socket.IO.
+    """Relay one AIDA turn to the SPA via Socket.IO.
 
     Runs in a background thread: sets up the Frappe context, hands the turn to
-    ``aida_stream._relay_aida_stream`` and tears the context down. The
-    ``full_prompt`` / ``attachments`` / ``client_type`` / ``session_state`` /
-    ``web_search`` / ``thinking_enabled`` parameters are accepted for call-site
-    compatibility with ``messages`` and are unused by AIDA.
+    ``aida_stream._relay_aida_stream`` and tears the context down.
     """
     frappe.init(site=site)
     frappe.connect()
     # Background-thread context re-establishment.
     frappe.set_user(user)  # nosemgrep: frappe-setuser
 
-    # The stale cancel flag is cleared by send_message/continue_response in the
+    # The stale cancel flag is cleared by send_message in the
     # request thread; clearing it here would wipe a Stop pressed while queued.
 
     try:
@@ -225,7 +205,6 @@ def _relay_ar_stream(
                 restricted=restricted,
                 system_prompt_addendum=system_prompt_addendum,
                 context=context,
-                continue_from_message_id=continue_from_message_id,
                 model_id=model_id,
                 extract_files=extract_files,
             )

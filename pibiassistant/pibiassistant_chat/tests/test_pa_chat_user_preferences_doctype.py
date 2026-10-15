@@ -14,8 +14,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from unittest.mock import patch
-
 import frappe
 
 from pibiassistant.tests.base_test import BaseAssistantTest
@@ -74,68 +72,3 @@ class TestPAChatUserPreferencesDoctype(BaseAssistantTest):
         # Frappe stores defaults as strings in metadata; compare against "0"
         self.assertEqual(field.default, "0")
 
-    def test_hide_widget_in_preference_allowlist(self):
-        """update_user_preference must accept hide_widget."""
-        from pibiassistant.pibiassistant_chat.api.settings.widget import ALLOWED_PREFERENCE_FIELDS
-
-        self.assertIn("hide_widget", ALLOWED_PREFERENCE_FIELDS)
-
-    def test_hide_widget_round_trip_via_api(self):
-        """POSTing hide_widget through the public API persists and reads back."""
-        from pibiassistant.pibiassistant_chat.api.settings.widget import update_user_preference
-        from pibiassistant.pibiassistant_chat.doctype.pa_chat_user_preferences.pa_chat_user_preferences import (
-            PAChatUserPreferences,
-        )
-
-        frappe.set_user("Administrator")
-        result = update_user_preference("hide_widget", "1")
-        self.assertTrue(result.get("success"), msg=result)
-
-        prefs = PAChatUserPreferences.get_or_create_preferences()
-        self.assertEqual(int(prefs.hide_widget), 1)
-
-        # Flip back to 0 and confirm
-        result2 = update_user_preference("hide_widget", "0")
-        self.assertTrue(result2.get("success"), msg=result2)
-        prefs.reload()
-        self.assertEqual(int(prefs.hide_widget), 0)
-
-    def test_non_allowlisted_field_still_rejected(self):
-        """Regression: the allowlist must still reject non-allowed fields."""
-        from pibiassistant.pibiassistant_chat.api.settings.widget import update_user_preference
-
-        frappe.set_user("Administrator")
-        with self.assertRaises(frappe.ValidationError):
-            update_user_preference("privacy_consent_complete", "1")
-
-    def test_hide_widget_surfaced_in_access_preferences(self):
-        """_build_access returns hide_widget under preferences."""
-        from pibiassistant.pibiassistant_chat.api.init import _build_access
-        from pibiassistant.pibiassistant_chat.doctype.pa_chat_user_preferences.pa_chat_user_preferences import (
-            PAChatUserPreferences,
-        )
-
-        frappe.set_user("Administrator")
-        # Force chat ON so _build_access returns the full payload (not early-return)
-        frappe.db.set_single_value("PA Core Settings", "enable_pa_chat", 1)
-        from pibiassistant.pibiassistant_chat.gate import clear_chat_gate_cache
-
-        clear_chat_gate_cache()
-
-        # Set the pref
-        prefs = PAChatUserPreferences.get_or_create_preferences()
-        prefs.hide_widget = 1
-        prefs.save(ignore_permissions=True)
-
-        settings = frappe.get_single("PA Chat Settings")
-        # can_use_pao only reaches the preferences block for a AIDA MEMBER —
-        # an admin without a seat gets status=no_role and no preferences key.
-        # Membership is an AR call, so it is stubbed rather than left to
-        # whatever seat the running site happens to hold.
-        with patch(
-            "pibiassistant.pibiassistant_chat.api.settings.access._is_pao_member",
-            return_value=True,
-        ):
-            access = _build_access(settings, "Administrator", ["System Manager"], is_admin=True)
-        self.assertIn("preferences", access)
-        self.assertEqual(int(access["preferences"]["hide_widget"]), 1)

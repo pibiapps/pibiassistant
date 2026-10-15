@@ -9,8 +9,7 @@ Submodule layout (kept as a package so each topical surface has its own
 file, since the original flat module exceeded 1,200 lines):
 
 - ``access``         — pre-auth gate + widget-show decision (``can_use_pao``)
-- ``widget``         — widget settings, copilot status, user preferences,
-                       deprecated screen-extract fallback
+- ``widget``         — widget settings, AIDA status figures
 - ``uploads``        — message-file upload + AIDA-H11 validators
 
 Every public endpoint is re-exported here so the dotted whitelist path
@@ -26,14 +25,8 @@ from pibiassistant.pibiassistant_chat.api.settings.access import (
     can_use_pao,
 )
 from pibiassistant.pibiassistant_chat.api.settings.uploads import (
-    ALLOWED_UPLOAD_EXTENSIONS,
-    ALLOWED_UPLOAD_MIMETYPES,
     upload_message_file,
 )
 from pibiassistant.pibiassistant_chat.api.settings.widget import (
-    ALLOWED_PREFERENCE_FIELDS,
-    extract_screen_content,
-    get_aida_status,
     get_widget_settings,
-    update_user_preference,
 )

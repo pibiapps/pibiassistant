@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Tests for PA Chat Session State — the zero-retention session blob row.
+"""Tests for PA Chat Session State — the per-session row holding the AIDA conversation id.
 
 Uses plain ``unittest.TestCase`` (not ``FrappeTestCase``) to match the rest of
 the PA suite: this is an ERPNext site and ``FrappeTestCase.setUpClass`` can
@@ -28,7 +28,6 @@ base class is irrelevant to that; the file's location is what triggers it.
 """
 
 import unittest
-from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_days, now_datetime
@@ -41,21 +40,12 @@ from pibiassistant.pibiassistant_chat.doctype.pa_chat_session_state.pa_chat_sess
 
 TEST_USER = "Administrator"
 
-# This class is plain unittest and commits for real — nothing here is rolled
-# back. So any test exercising a USER-WIDE operation must run as a throwaway
-# user, never as TEST_USER: archive_all_conversations() archives every
-# unarchived conversation the current user owns, and as Administrator on a dev
-# site that silently archives the developer's real chat history on every run.
-ARCHIVE_ALL_USER = "pa-archive-all-test@example.com"
 
+def _seed_state(sid, user=TEST_USER):
+    """Create the session's state row the way the AIDA relay does."""
+    from pibiassistant.pibiassistant_chat.api.chat.aida_stream import set_conversation_id
 
-def _wire(blob="YmxvYg==", sig="deadbeef", format_version=1, turn_seq=None):
-    """Build an AR-shaped wire form. The real wire is {blob, sig,
-    format_version}; turn_seq is optional (PA computes one when absent)."""
-    w = {"blob": blob, "sig": sig, "format_version": format_version}
-    if turn_seq is not None:
-        w["turn_seq"] = turn_seq
-    return w
+    set_conversation_id(sid, user, "conv-test")
 
 
 class TestPAChatSessionState(unittest.TestCase):
@@ -74,104 +64,6 @@ class TestPAChatSessionState(unittest.TestCase):
         self._session_ids.add(sid)
         return sid
 
-    def _throwaway_user(self):
-        """A user owning nothing but this test's rows, so a user-wide call
-        can't reach real conversations."""
-        if not frappe.db.exists("User", ARCHIVE_ALL_USER):
-            frappe.get_doc(
-                {
-                    "doctype": "User",
-                    "email": ARCHIVE_ALL_USER,
-                    "first_name": "Archive All",
-                    "enabled": 1,
-                    "send_welcome_email": 0,
-                }
-            ).insert(ignore_permissions=True)
-        return ARCHIVE_ALL_USER
-
-    # --- upsert / load_wire round-trip ---
-
-    def test_upsert_then_load_wire_round_trip(self):
-        sid = self._sid("roundtrip")
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(blob="Zmlyc3Q=", sig="sig1"))
-
-        loaded = PAChatSessionState.load_wire(sid)
-        self.assertIsNotNone(loaded)
-        self.assertEqual(loaded["blob"], "Zmlyc3Q=")
-        self.assertEqual(loaded["sig"], "sig1")
-        self.assertEqual(loaded["format_version"], 1)
-        # No wire turn_seq → PA assigns a monotonic 1 on first write.
-        self.assertEqual(loaded["turn_seq"], 1)
-
-    def test_load_wire_missing_returns_none(self):
-        self.assertIsNone(PAChatSessionState.load_wire("test-zr-does-not-exist"))
-
-    def test_upsert_replaces_blob_on_newer_write(self):
-        sid = self._sid("replace")
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(blob="b25l", sig="s1"))
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(blob="dHdv", sig="s2"))
-
-        loaded = PAChatSessionState.load_wire(sid)
-        self.assertEqual(loaded["blob"], "dHdv")
-        self.assertEqual(loaded["sig"], "s2")
-        # Second serial write advances the monotonic counter.
-        self.assertEqual(loaded["turn_seq"], 2)
-
-    # --- last-writer-wins by turn_seq ---
-
-    def test_stale_turn_seq_upsert_is_dropped(self):
-        sid = self._sid("stale")
-        # Establish turn_seq=5 explicitly via the wire.
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(blob="bmV3ZXI=", sig="new", turn_seq=5))
-        # A stale write (turn_seq=3 <= 5) must be dropped.
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(blob="b2xkZXI=", sig="old", turn_seq=3))
-
-        loaded = PAChatSessionState.load_wire(sid)
-        self.assertEqual(loaded["blob"], "bmV3ZXI=")
-        self.assertEqual(loaded["turn_seq"], 5)
-
-    def test_equal_turn_seq_upsert_is_dropped(self):
-        sid = self._sid("equal")
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(blob="a2VlcA==", sig="keep", turn_seq=7))
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(blob="ZHJvcA==", sig="drop", turn_seq=7))
-
-        loaded = PAChatSessionState.load_wire(sid)
-        self.assertEqual(loaded["blob"], "a2VlcA==")
-
-    def test_empty_wire_is_noop(self):
-        sid = self._sid("empty")
-        PAChatSessionState.upsert(sid, TEST_USER, None)
-        PAChatSessionState.upsert(sid, TEST_USER, {})
-        PAChatSessionState.upsert(sid, TEST_USER, {"sig": "x"})  # no blob
-        self.assertIsNone(PAChatSessionState.load_wire(sid))
-
-    def test_has_pending_interrupt_persisted(self):
-        sid = self._sid("interrupt")
-        PAChatSessionState.upsert(sid, TEST_USER, _wire(), has_pending_interrupt=True)
-        name = frappe.db.exists("PA Chat Session State", {"session_id": sid})
-        self.assertTrue(name)
-        self.assertEqual(frappe.db.get_value("PA Chat Session State", name, "has_pending_interrupt"), 1)
-
-    # --- persist_safe: blob failure must not break the visible chat ---
-
-    def test_persist_safe_swallows_upsert_failure_and_logs(self):
-        """The relay's stream_complete path calls persist_safe so a blob write
-        failure can't surface as a stream_error. An upsert exception must be
-        caught and logged (content-free) rather than propagated."""
-        sid = self._sid("persist-fail")
-        with patch.object(
-            PAChatSessionState, "upsert", side_effect=Exception("boom")
-        ) as mocked_upsert, patch.object(frappe, "log_error") as mocked_log:
-            # Must not raise — this is the whole guarantee.
-            PAChatSessionState.persist_safe(sid, TEST_USER, _wire())
-
-        mocked_upsert.assert_called_once()
-        mocked_log.assert_called_once()
-        # Privacy: the logged message carries only the session_id, never the
-        # blob/transcript/message text.
-        logged_message = mocked_log.call_args.kwargs["message"]
-        self.assertEqual(logged_message, f"session_id={sid}")
-
     # --- delete_for_sessions: archive paths ---
 
     def test_archive_session_deletes_state_row(self):
@@ -183,57 +75,18 @@ class TestPAChatSessionState(unittest.TestCase):
         sid = self._sid("archive-one")
         frappe.set_user(TEST_USER)
         PAChatMessage.create_message(session_id=sid, role="user", content="hello")
-        PAChatSessionState.upsert(sid, TEST_USER, _wire())
+        _seed_state(sid)
         frappe.db.commit()  # nosemgrep: frappe-manual-commit — test seeds rows then asserts across the real archive / retention commit boundary
 
         self.assertTrue(frappe.db.exists("PA Chat Session State", {"session_id": sid}))
         archive_session(sid)
         self.assertFalse(frappe.db.exists("PA Chat Session State", {"session_id": sid}))
 
-    def test_archive_all_conversations_deletes_all_state_rows(self):
-        from pibiassistant.pibiassistant_chat.api.chat.sessions import archive_all_conversations
-        from pibiassistant.pibiassistant_chat.doctype.pa_chat_message.pa_chat_message import (
-            PAChatMessage,
-        )
-
-        sid_a = self._sid("archive-all-a")
-        sid_b = self._sid("archive-all-b")
-
-        # Sentinel: a live conversation belonging to the developer running the
-        # suite. It must still be unarchived afterwards.
-        sentinel = self._sid("archive-all-bystander")
-        frappe.set_user(TEST_USER)
-        PAChatMessage.create_message(session_id=sentinel, role="user", content="keep me")
-
-        # User-wide call, real commits: must not run as the developer's own user.
-        user = self._throwaway_user()
-        frappe.set_user(user)
-        try:
-            for sid in (sid_a, sid_b):
-                PAChatMessage.create_message(session_id=sid, role="user", content="hi")
-                PAChatSessionState.upsert(sid, user, _wire())
-            frappe.db.commit()  # nosemgrep: frappe-manual-commit — test seeds rows then asserts across the real archive / retention commit boundary
-
-            archive_all_conversations()
-        finally:
-            frappe.set_user(TEST_USER)
-
-        self.assertFalse(frappe.db.exists("PA Chat Session State", {"session_id": sid_a}))
-        self.assertFalse(frappe.db.exists("PA Chat Session State", {"session_id": sid_b}))
-
-        # Nothing outside the throwaway user was touched.
-        self.assertEqual(
-            frappe.db.get_value("PA Chat Message", {"session_id": sentinel}, "is_archived"),
-            0,
-            "archive_all_conversations reached a conversation it does not own — "
-            "running this suite would archive the developer's real chat history",
-        )
-
     def test_delete_for_sessions_accepts_string_and_list(self):
         sid_a = self._sid("del-a")
         sid_b = self._sid("del-b")
-        PAChatSessionState.upsert(sid_a, TEST_USER, _wire())
-        PAChatSessionState.upsert(sid_b, TEST_USER, _wire())
+        _seed_state(sid_a)
+        _seed_state(sid_b)
 
         PAChatSessionState.delete_for_sessions(sid_a)  # string
         self.assertFalse(frappe.db.exists("PA Chat Session State", {"session_id": sid_a}))
@@ -254,7 +107,7 @@ class TestPAChatSessionState(unittest.TestCase):
         frappe.set_user(TEST_USER)
 
         # Seed an archived message well past any sane retention window, plus its
-        # zero-retention session blob.
+        # session state row.
         msg = PAChatMessage.create_message(session_id=sid, role="user", content="old message")
         old = add_days(now_datetime(), -400)
         frappe.db.set_value(
@@ -263,7 +116,7 @@ class TestPAChatSessionState(unittest.TestCase):
             {"is_archived": 1, "creation": old},
             update_modified=False,
         )
-        PAChatSessionState.upsert(sid, TEST_USER, _wire())
+        _seed_state(sid)
         frappe.db.commit()  # nosemgrep: frappe-manual-commit — test seeds rows then asserts across the real archive / retention commit boundary
 
         self.assertTrue(frappe.db.exists("PA Chat Session State", {"session_id": sid}))
@@ -276,11 +129,11 @@ class TestPAChatSessionState(unittest.TestCase):
             self._restore_retention()
 
         self.assertEqual(result.get("status"), "success")
-        # Message purged AND its blob deleted — no orphan.
+        # Message purged AND its state row deleted — no orphan.
         self.assertFalse(frappe.db.exists("PA Chat Message", msg.name))
         self.assertFalse(
             frappe.db.exists("PA Chat Session State", {"session_id": sid}),
-            "retention must delete the session blob with its messages",
+            "retention must delete the session state with its messages",
         )
 
     # --- owner-scoping permission hooks (IDOR fix) ---

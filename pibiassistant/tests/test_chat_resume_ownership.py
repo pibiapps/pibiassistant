@@ -2,11 +2,11 @@
 # Copyright (C) 2025 Paul Clinton
 # AGPL-3.0 License
 
-"""send_message, resume_interrupt and continue_response must be session-owner-only.
+"""send_message and resume_interrupt must be session-owner-only.
 
-All three drive a conversation identified only by a client-supplied session_id.
-Without an ownership check any authenticated user could append to, resume, or
-continue somebody else's session by supplying its id — cancel_stream and
+Both drive a conversation identified only by a client-supplied session_id.
+Without an ownership check any authenticated user could append to or resume
+somebody else's session by supplying its id — cancel_stream and
 get_session_history already check.
 """
 
@@ -83,19 +83,8 @@ class TestEndpointsRefuseForeignSessions(unittest.TestCase):
                 )
             submit.assert_not_called()
 
-    def test_continue_response_refuses_and_queues_nothing(self):
-        with _session_owned_by("someone-else@example.com", "owner@example.com", ["All"]), patch.object(
-            messages_mod._relay_pool, "submit"
-        ) as submit:
-            with self.assertRaises(frappe.PermissionError):
-                messages_mod.continue_response(
-                    session_id="sess-foreign",
-                    message_id="msg-1",
-                )
-            submit.assert_not_called()
-
     def test_send_message_refuses_and_persists_nothing(self):
-        # send_message is the widest of the three: it both appends a message to
+        # send_message is the wider of the two: it both appends a message to
         # the foreign session and drives a turn on it.
         with _session_owned_by("someone-else@example.com", "owner@example.com", ["All"]), patch.object(
             messages_mod._relay_pool, "submit"

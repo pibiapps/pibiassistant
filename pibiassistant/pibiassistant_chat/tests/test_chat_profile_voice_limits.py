@@ -1,4 +1,4 @@
-"""Transcription language and the convert/transcribe gate."""
+"""Transcription language and the attachment notes."""
 
 import unittest
 from unittest.mock import MagicMock, patch
@@ -17,31 +17,13 @@ class TestTranscriptionLanguage(unittest.TestCase):
         with patch.object(aida.frappe.local, "lang", "ca"):
             self.assertEqual(aida._transcription_language(None), "ca")
 
-    def test_language_reaches_the_voice_api_and_gate_is_checked(self):
-        file_doc = MagicMock(file_name="a.mp3", file_url="/files/a.mp3")
-        file_doc.get_full_path.return_value = __file__
+    def test_language_reaches_the_voice_api(self):
         resp = MagicMock(status_code=200)
         resp.json.return_value = {"text": "hi"}
-        with patch.object(aida, "_get_voice_config", return_value=("http://v", "k")), patch.object(
-            aida.frappe, "get_doc", return_value=file_doc
-        ), patch.object(aida.os.path, "getsize", return_value=10), patch.object(
-            aida.requests, "post", return_value=resp
-        ) as post:
-            frappe.set_user("Administrator")
-            aida.transcribe_audio("/files/a.mp3", language="en")
+        with patch.object(aida.requests, "post", return_value=resp) as post:
+            text, error = aida.post_transcription("http://v", "k", "a.mp3", b"x", "en")
+        self.assertEqual((text, error), ("hi", ""))
         self.assertEqual(post.call_args.kwargs["data"]["language"], "en")
-
-    def test_convert_document_requires_access_and_size_cap(self):
-        with patch.object(aida, "_assert_chat_user", side_effect=frappe.PermissionError):
-            with self.assertRaises(frappe.PermissionError):
-                aida.convert_document("/files/a.pdf")
-        file_doc = MagicMock(file_name="a.pdf")
-        file_doc.get_full_path.return_value = __file__
-        with patch.object(aida, "_assert_chat_user"), patch.object(aida.frappe, "get_doc", return_value=file_doc), patch.object(
-            aida.os.path, "getsize", return_value=aida._AUDIO_MAX_BYTES + 1
-        ):
-            with self.assertRaises(frappe.ValidationError):
-                aida.convert_document("/files/a.pdf")
 
 
 class TestAttachmentNotes(unittest.TestCase):

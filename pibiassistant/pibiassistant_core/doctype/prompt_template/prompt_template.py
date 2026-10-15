@@ -12,7 +12,7 @@ Handles validation, versioning, and lifecycle management for prompt templates.
 """
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 import frappe
 from frappe import _
@@ -20,7 +20,6 @@ from frappe.model.document import Document
 from jinja2 import BaseLoader, TemplateSyntaxError
 from jinja2.sandbox import SandboxedEnvironment
 
-from pibiassistant.plugins.limits import clamp_limit
 from pibiassistant.utils.permissions import check_assistant_admin_permission
 from pibiassistant.utils.safe_format import safe_format
 
@@ -381,118 +380,3 @@ def restore_version(prompt_name: str, version_id: str) -> bool:
 
     frappe.msgprint(_("Template restored successfully"), indicator="green")
     return True
-
-
-@frappe.whitelist()
-def search_prompts(
-    query: str = None, category: str = None, tags: str = None, status: str = "Published", limit: int = 20
-) -> List[Dict[str, Any]]:
-    """
-    Search prompt templates with filters.
-
-    Args:
-        query: Search query for title/description/prompt_id
-        category: Filter by category
-        tags: Comma-separated list of tags
-        status: Filter by status (default: Published)
-        limit: Max results to return
-
-    Returns:
-        List of matching prompts
-    """
-    filters = {}
-
-    if status:
-        filters["status"] = status
-    if category:
-        filters["category"] = category
-
-    or_filters = None
-    if query:
-        or_filters = {
-            "title": ["like", f"%{query}%"],
-            "description": ["like", f"%{query}%"],
-            "prompt_id": ["like", f"%{query}%"],
-        }
-
-    prompts = frappe.get_list(
-        "Prompt Template",
-        filters=filters,
-        or_filters=or_filters,
-        fields=[
-            "name",
-            "prompt_id",
-            "title",
-            "description",
-            "category",
-            "status",
-            "use_count",
-            "owner_user",
-            "visibility",
-        ],
-        limit=clamp_limit(limit, 20, 100),
-        order_by="use_count desc",
-    )
-
-    # Filter by tags if specified
-    if tags:
-        tag_list = [t.strip() for t in tags.split(",")]
-        prompts = [p for p in prompts if _prompt_has_tags(p.name, tag_list)]
-
-    return prompts
-
-
-def _prompt_has_tags(prompt_name: str, required_tags: List[str]) -> bool:
-    """Check if prompt has all required tags."""
-    prompt_tags = frappe.get_all(
-        "Tag Link", filters={"parent": prompt_name, "parenttype": "Prompt Template"}, pluck="tag"
-    )
-    return set(required_tags).issubset(set(prompt_tags))
-
-
-@frappe.whitelist()
-def get_popular_prompts(limit: int = 10) -> List[Dict[str, Any]]:
-    """
-    Get most frequently used prompts.
-
-    Args:
-        limit: Max results to return
-
-    Returns:
-        List of popular prompts sorted by use_count
-    """
-    return frappe.get_list(
-        "Prompt Template",
-        filters={"status": "Published"},
-        fields=["prompt_id", "title", "description", "use_count", "category"],
-        order_by="use_count desc",
-        limit=clamp_limit(limit, 10, 100),
-    )
-
-
-@frappe.whitelist()
-def get_prompts_by_category(category: str) -> List[Dict[str, Any]]:
-    """
-    Get all prompts in a category (including subcategories).
-
-    Args:
-        category: Category name
-
-    Returns:
-        List of prompts in the category
-    """
-    # Get category and all descendants using nested set
-    categories = [category]
-    try:
-        from frappe.utils.nestedset import get_descendants_of
-
-        descendants = get_descendants_of("Prompt Category", category)
-        categories.extend(descendants)
-    except Exception:
-        pass
-
-    return frappe.get_list(
-        "Prompt Template",
-        filters={"category": ["in", categories], "status": "Published"},
-        fields=["prompt_id", "title", "description", "category"],
-    )

@@ -24,7 +24,6 @@ class TestChatTurnLock(BaseAssistantTest):
             patch.object(frappe, "set_user"),
             patch.object(frappe.db, "commit"),
             patch.object(relay, "_emit_socket_event") as emit,
-            patch("pibiassistant.pibiassistant_chat.api.auth._ar_user_id", return_value="u@example.com"),
             patch("pibiassistant.pibiassistant_chat.api.chat.aida_stream.is_aida_mode", return_value=True),
         ):
             fn(*args, **kw)
@@ -40,5 +39,5 @@ class TestChatTurnLock(BaseAssistantTest):
     def test_stream_failing_before_its_try_releases_turn(self):
         self.assertTrue(aida_stream.acquire_turn(SID))
         with patch("pibiassistant.pibiassistant_chat.api.aida._get_aida_config", side_effect=RuntimeError("boom")):
-            self._run(relay._relay_ar_stream, SID, "hi", "hi", {}, None, "Administrator", "demo.pibico.es")
+            self._run(relay._relay_ar_stream, SID, "hi", {}, None, "Administrator", "demo.pibico.es")
         self.assertFalse(aida_stream.is_turn_active(SID))

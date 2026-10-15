@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import frappe
 
-from pibiassistant.pibiassistant_chat.api.chat import cancel, debug_bundle, hitl, messages, sessions
+from pibiassistant.pibiassistant_chat.api.chat import cancel, hitl, messages, sessions
 from pibiassistant.pibiassistant_chat.api.settings import uploads
 from pibiassistant.tests.base_test import BaseAssistantTest
 
@@ -24,18 +24,11 @@ class TestChatApiSessionIdTypes(BaseAssistantTest):
     def test_session_endpoints_reject_non_string_ids(self):
         for fn in (
             sessions.archive_session,
-            sessions.delete_session,
-            sessions.continue_archived_session,
             sessions.get_session_history,
             cancel.cancel_stream,
             hitl.get_pending_interrupt,
-            debug_bundle.export_debug_bundle,
         ):
-            if fn is debug_bundle.export_debug_bundle:
-                with patch.object(frappe, "get_roles", return_value=["System Manager"]):
-                    self._assert_rejected(fn)
-            else:
-                self._assert_rejected(fn)
+            self._assert_rejected(fn)
 
     def test_send_message_rejects_non_string_message(self):
         fn = getattr(messages.send_message, "__wrapped__", messages.send_message)
@@ -44,7 +37,7 @@ class TestChatApiSessionIdTypes(BaseAssistantTest):
                 fn(session_id="zz-types", message=bad)
 
     def test_whitelisted_modules_keep_frappe_type_validation(self):
-        for module in (sessions, cancel, messages, uploads, debug_bundle):
+        for module in (sessions, cancel, messages, uploads):
             self.assertNotIn("from __future__ import annotations", inspect.getsource(module))
             for fn in (v for v in vars(module).values() if callable(v) and getattr(v, "whitelisted", False)):
                 for p in inspect.signature(fn).parameters.values():

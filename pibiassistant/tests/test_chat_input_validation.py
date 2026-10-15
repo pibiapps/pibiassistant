@@ -12,12 +12,12 @@ from pibiassistant.tests.base_test import BaseAssistantTest
 
 
 class TestChatInputValidation(BaseAssistantTest):
-    def test_archived_limit_limit_is_clamped_or_rejected_without_log(self):
+    def test_sessions_limit_is_clamped_or_rejected_without_log(self):
         with patch.object(frappe, "log_error") as log:
             for value in (-5, 10**9, 0, 5):
-                self.assertIsInstance(sessions.get_archived_sessions(value), list)
+                self.assertIsInstance(sessions.get_user_sessions(value), list)
             with self.assertRaises((frappe.ValidationError, frappe.exceptions.FrappeTypeError)):
-                sessions.get_archived_sessions("abc")
+                sessions.get_user_sessions("abc")
         log.assert_not_called()
 
     def test_models_refresh_garbage_is_not_a_500(self):

@@ -84,7 +84,7 @@ def get_chat_analytics() -> dict:
     """Return chat-usage analytics for the PA Admin right-column card.
 
     Single round-trip replacement for the old AIDA workspace number cards
-    (Monthly Conversations, Total Messages, Active Users, Credit Usage)
+    (Monthly Conversations, Total Messages, Active Users)
     plus a 30-day daily-message series for the sparkline. Returns
     ``{"enabled": False}`` when chat is off so the caller can hide the
     card entirely without a second call.
@@ -122,18 +122,6 @@ def get_chat_analytics() -> dict:
     )
     active_users = (active_row[0].get("count") if active_row else 0) or 0
 
-    # Credit usage — best-effort from Redis quota snapshot
-    quota_used = 0
-    quota_limit = 0
-    try:
-        from pibiassistant.pibiassistant_chat.quota_cache import get_quota_snapshot
-
-        snap = get_quota_snapshot() or {}
-        quota_used = snap.get("quota_used") or 0
-        quota_limit = snap.get("quota_limit") or 0
-    except Exception:
-        pass
-
     # 30-day daily series for the sparkline
     today_date = frappe.utils.getdate(today())
     series_start = today_date - timedelta(days=29)
@@ -161,8 +149,6 @@ def get_chat_analytics() -> dict:
         "monthly_messages": monthly_messages,
         "total_messages": total_messages,
         "active_users": active_users,
-        "quota_used": quota_used,
-        "quota_limit": quota_limit,
         "series": series,
     }
 

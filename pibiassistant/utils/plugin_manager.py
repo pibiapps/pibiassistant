@@ -578,12 +578,3 @@ def get_plugin_manager() -> PluginManager:
                 _plugin_manager = PluginManager()
 
     return _plugin_manager
-
-
-def refresh_plugin_manager() -> PluginManager:
-    """Force refresh the global plugin manager"""
-    global _plugin_manager
-
-    with _manager_lock:
-        _plugin_manager = None
-        return get_plugin_manager()

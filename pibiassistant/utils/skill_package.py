@@ -41,7 +41,6 @@ IGNORED_NAMES = {".DS_Store", ".gitignore", ".env", "Thumbs.db"}
 IGNORED_SUFFIXES = (".pyc", ".pyo")
 KIND_BY_FOLDER = {"references": "reference", "assets": "asset", "scripts": "script"}
 BINARY_SUFFIXES = {".docx", ".xlsx", ".pptx", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".odt", ".ods", ".woff", ".woff2", ".ttf", ".otf", ".mp3", ".mp4"}
-FRONTMATTER_OWN_KEYS = ("name", "description")
 
 SECRET_PATTERNS = (
     ("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}")),

@@ -18,9 +18,8 @@ class TestCancelIdleSession(unittest.TestCase):
             patch.object(cancel, "_abort_pending_interactions"),
             patch.object(cancel, "_emit_socket_event"),
             patch(f"{MOD}.aida_stream.is_aida_mode", return_value=True),
-            patch("pibiassistant.pibiassistant_chat.pa_cloud_client.get_pa_cloud_client", return_value=None),
         ]
-        (self.get_value, self.mark, self.abort, self.emit, self.mode, _client) = [p.start() for p in self._patches]
+        (self.get_value, self.mark, self.abort, self.emit, self.mode) = [p.start() for p in self._patches]
         for p in self._patches:
             self.addCleanup(p.stop)
 

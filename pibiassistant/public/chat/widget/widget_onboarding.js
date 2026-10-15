@@ -12,7 +12,7 @@ window.PAOWidgetOnboarding = {
 	 * Replaces all previous inline onboarding (registration, user connect, onboarding chat).
 	 *
 	 * @param {Object} widget - Widget instance
-	 * @param {'not_registered'|'needs_setup'|'needs_consent'} context - Why setup is needed
+	 * @param {'not_registered'|'needs_consent'} context - Why setup is needed
 	 */
 	show_setup_required(widget, context) {
 		const $messages = widget.$widget.find(".pao-messages");
@@ -29,12 +29,6 @@ window.PAOWidgetOnboarding = {
 				admin_hint: __("Opens the full AIDA assistant."),
 				no_admin: __("Please ask your administrator to enable AIDA for this site."),
 			},
-			needs_setup: {
-				title: __("Welcome to AIDA!"),
-				subtitle: __("Your intelligent assistant from pibiCo"),
-				admin_action: __("Open AIDA"),
-				admin_hint: __("Opens the full AIDA assistant."),
-			},
 			needs_consent: {
 				title: __("AIDA privacy notice"),
 				subtitle: __("Before you use AIDA: what you write, the files you attach and the ERP data its tools read for you are sent to the AIDA service configured on this site and to the AI providers it uses, to prepare the answer. Do not send data you are not allowed to share. Conversations are stored in this ERP."),
@@ -44,12 +38,7 @@ window.PAOWidgetOnboarding = {
 		};
 
 		const msg = messages[context] || messages.needs_consent;
-		// Connecting the site is the only step here that belongs to an admin.
-		// The other two belong to the person in front of us: needs_setup is
-		// reached only when can_use is true, and can_use IS the membership
-		// check, so they already hold a seat; consent is their own to give.
-		// Gating those on the System Manager role told real members to go ask
-		// their administrator while the SPA offered them the connect screen.
+		// Configuring the site belongs to an admin; consent is the user's own to give.
 		const showButton = widget.is_admin || context !== "not_registered";
 
 		const html = `
@@ -98,6 +87,7 @@ window.PAOWidgetOnboarding = {
 	 */
 	async accept_privacy(widget) {
 		await frappe.call({
+			silent: true,
 			method: "pibiassistant.pibiassistant_chat.api.privacy.acknowledge_privacy",
 			type: "POST",
 		});
@@ -113,46 +103,5 @@ window.PAOWidgetOnboarding = {
 	 */
 	open_spa() {
 		window.open("/aida", "_blank");
-	},
-
-	/**
-	 * Check if the current user has completed per-user AR registration.
-	 * @param {Object} widget - Widget instance
-	 */
-	async check_user_auth(widget) {
-		try {
-			const response = await frappe.call({
-				silent: true,
-				method: "pibiassistant.pibiassistant_chat.api.auth.get_user_auth_status",
-				type: "GET",
-			});
-			const result = response.message;
-			if (result && result.success && result.ready) {
-				widget.user_setup_complete = true;
-			} else {
-				widget.user_setup_complete = false;
-			}
-		} catch (error) {
-			PAOLogger.warn("Failed to check user auth status:", error);
-			widget.user_setup_complete = false;
-		}
-	},
-
-	/**
-	 * Transition to the normal chat interface after all setup is complete.
-	 * @param {Object} widget - Widget instance
-	 */
-	show_chat_interface(widget) {
-		const $messages = widget.$widget.find(".pao-messages");
-		const $inputArea = widget.$widget.find(".pao-input-area");
-
-		$messages.empty();
-
-		$messages.html(PAOWidgetUI.get_welcome_message_html());
-
-		$inputArea.show();
-
-		widget.$widget.find(".pao-input").focus();
-		widget.update_context();
 	},
 };

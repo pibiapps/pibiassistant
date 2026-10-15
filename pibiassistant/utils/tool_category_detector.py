@@ -22,23 +22,6 @@ from typing import Optional, Set
 
 import frappe
 
-# Map perm_type values to categories
-PERM_TYPE_CATEGORIES = {
-    "read": "read_only",
-    "write": "write",
-    "create": "write",
-    "delete": "privileged",
-    "submit": "write",
-    "cancel": "write",
-    "amend": "write",
-    "export": "read_only",
-    "import": "write",
-    "print": "read_only",
-    "email": "read_only",
-    "share": "write",
-    "report": "read_only",
-}
-
 # Tools that are always categorized as privileged (hardcoded list)
 # These tools have elevated access - can delete data
 PRIVILEGED_TOOLS = {

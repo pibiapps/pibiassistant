@@ -119,47 +119,14 @@ class BlockBuilder:
         """
         self.blocks: list[dict] = copy.deepcopy(existing_blocks) if existing_blocks else []
         self._ask_user_tool_ids: set[str] = set()
-        self._active_thinking_id: str | None = None
 
         # Rebuild _ask_user_tool_ids from existing blocks (for resume)
         for block in self.blocks:
             if block.get("type") == "interaction" and block.get("tool_name") == "ask_user":
                 self._ask_user_tool_ids.add(block.get("id", ""))
 
-    def add_thinking(self, content: str) -> None:
-        """Add or append to a thinking block."""
-        if self._active_thinking_id:
-            for block in reversed(self.blocks):
-                if block.get("id") == self._active_thinking_id:
-                    block["content"] = (block.get("content") or "") + content
-                    return
-        # New thinking block
-        block_id = _generate_id("thinking")
-        self._active_thinking_id = block_id
-        self.blocks.append(
-            {
-                "type": "thinking",
-                "id": block_id,
-                "content": content,
-                "isExpanded": False,
-                "isStreaming": False,
-                "startTime": _now_iso(),
-            }
-        )
-
-    def complete_thinking(self) -> None:
-        """Mark the current thinking block as complete."""
-        if self._active_thinking_id:
-            for block in reversed(self.blocks):
-                if block.get("id") == self._active_thinking_id:
-                    block["endTime"] = _now_iso()
-                    break
-            self._active_thinking_id = None
-
     def add_tool_call_start(self, tool_id: str, tool_name: str, tool_input: dict) -> None:
         """Add a tool call start block."""
-        self._close_thinking()
-
         # ask_user: the approval_required creates the interaction block instead
         if tool_name == "ask_user":
             self._ask_user_tool_ids.add(tool_id)
@@ -248,15 +215,6 @@ class BlockBuilder:
             }
         )
 
-    def add_tool_cancelled(self, tool_id: str, message: str = "Cancelled") -> None:
-        """Mark a tool call as cancelled."""
-        for block in reversed(self.blocks):
-            if block.get("id") == tool_id:
-                block["status"] = "cancelled"
-                block["result"] = {"message": message}
-                block["endTime"] = _now_iso()
-                break
-
     def add_approval_required(
         self,
         tool_id: str,
@@ -265,8 +223,6 @@ class BlockBuilder:
         interrupts: list[dict],
     ) -> None:
         """Add an interaction block for HITL approval or question."""
-        self._close_thinking()
-
         reason = interrupts[0].get("reason", {}) if interrupts else {}
         interaction_type = reason.get("type", "approval")
 
@@ -290,7 +246,6 @@ class BlockBuilder:
 
     def add_text(self, content: str) -> None:
         """Add text content, merging consecutive text into one block."""
-        self._close_thinking()
         if not content:
             return
 
@@ -308,94 +263,6 @@ class BlockBuilder:
                 "content": content,
             }
         )
-
-    def add_workflow_created(self, data: dict) -> None:
-        """Append a workflow-created action card (an "Open in builder" button).
-
-        Emitted by the chat workflow-builder tools after a Draft workflow is
-        created/updated. Each event is a distinct action, so we append rather
-        than replace.
-        """
-        if not data or not data.get("docname"):
-            return
-        self.blocks.append(
-            {
-                "type": "workflow_created",
-                "id": _generate_id("workflow_created"),
-                "workflow_name": data.get("workflow_name"),
-                "docname": data.get("docname"),
-                "link": data.get("link"),
-                "status": data.get("status"),
-                "action": data.get("action"),
-            }
-        )
-
-    def add_sources(self, sources: list[dict]) -> None:
-        """Attach (or replace) the RAG citation sources block for this turn.
-
-        Idempotent — a second call with the same session overwrites the first
-        so that a HITL resume with a new retrieval doesn't accumulate duplicate
-        footers. Empty or falsy ``sources`` removes the block.
-        """
-        # Remove any existing sources block (last-writer-wins)
-        self.blocks = [b for b in self.blocks if b.get("type") != "sources"]
-        if not sources:
-            return
-        self.blocks.append(
-            {
-                "type": "sources",
-                "id": _generate_id("sources"),
-                "items": sources,
-                "timestamp": _now_iso(),
-            }
-        )
-
-    def set_plan(self, plan: dict) -> None:
-        """Set (replace) the task-plan block. Last-writer-wins on the full plan.
-
-        AR sends the full authoritative plan with each plan event, so we
-        replace the existing plan block wholesale — no per-task merge.
-        """
-        if not plan or not plan.get("tasks"):
-            return
-        block = {
-            "type": "plan",
-            "id": plan.get("id") or _generate_id("plan"),
-            "status": plan.get("status", "running"),
-            "tasks": plan.get("tasks", []),
-        }
-        for i, existing in enumerate(self.blocks):
-            if existing.get("type") == "plan":
-                self.blocks[i] = block
-                return
-        self.blocks.insert(0, block)
-
-    def finalize_sources(self) -> None:
-        """Drop the sources block if uncited, otherwise move it to the end.
-
-        Called at stream_complete before persistence. Two jobs:
-
-        1. **Drop-if-uncited.** If the assistant's final text contains no
-           ``[N]`` markers, the retrieved sources weren't actually used —
-           showing a "Sources" footer would imply grounding that isn't there.
-        2. **Reorder-to-end.** The ``sources`` SSE event arrives before the
-           first text chunk (per the streaming.py pipeline), so ``add_sources``
-           lands the sources block at index 0. The UI renders blocks in
-           array order, so without reordering the footer would sit ABOVE
-           the answer. Move sources to the end so it reads as a footer.
-        """
-        import re
-
-        has_sources_block = any(b.get("type") == "sources" for b in self.blocks)
-        if not has_sources_block:
-            return
-        text_content = "".join(b.get("content", "") for b in self.blocks if b.get("type") == "text")
-        if not re.search(r"\[\d+\]", text_content):
-            self.blocks = [b for b in self.blocks if b.get("type") != "sources"]
-            return
-        sources_blocks = [b for b in self.blocks if b.get("type") == "sources"]
-        other_blocks = [b for b in self.blocks if b.get("type") != "sources"]
-        self.blocks = other_blocks + sources_blocks
 
     def resolve_pending_interactions(self, interrupt_responses: list[dict]) -> None:
         """
@@ -439,11 +306,6 @@ class BlockBuilder:
     def snapshot(self) -> list[dict]:
         """Return a deep copy of the blocks array for persistence."""
         return copy.deepcopy(self.blocks)
-
-    def _close_thinking(self) -> None:
-        """Close any active thinking block."""
-        if self._active_thinking_id:
-            self.complete_thinking()
 
 
 def _extract_text_result(result: Any) -> str | None:

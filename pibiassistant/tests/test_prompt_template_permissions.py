@@ -66,11 +66,6 @@ class TestPromptTemplatePermissions(BaseAssistantTest):
             frappe.delete_doc("Prompt Template", self.name, force=True, ignore_permissions=True)
         super().tearDown()
 
-    def test_search_hides_other_users_private_draft(self):
-        frappe.set_user(self.USER)
-        found = pt.search_prompts(query="ZZ Private Probe", status="Draft")
-        self.assertEqual([p.name for p in found], [])
-
     def test_version_history_denied_for_invisible_template(self):
         frappe.set_user(self.USER)
         with self.assertRaises(frappe.PermissionError):
@@ -78,9 +73,3 @@ class TestPromptTemplatePermissions(BaseAssistantTest):
 
     def test_version_history_allowed_for_admin(self):
         self.assertIsInstance(pt.get_version_history(self.name), list)
-
-    def test_limit_is_clamped(self):
-        self.assertIsInstance(pt.search_prompts(limit=-5), list)
-        self.assertIsInstance(pt.get_popular_prompts(limit=-5), list)
-        self.assertEqual(pt.clamp_limit("abc", 20, 100), 20)
-        self.assertLessEqual(len(pt.get_popular_prompts(limit=100000)), 100)

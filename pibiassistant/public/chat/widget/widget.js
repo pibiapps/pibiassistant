@@ -35,7 +35,7 @@ class PAOWidget {
 		this.preferences = null;
 		this.context = null;
 		this.attached_files = []; // Store uploaded files
-		this.user_setup_complete = false; // Per-user AR registration status
+		this.user_setup_complete = false; // True once can_use_pao lets the user in
 		this.privacy_consent_complete = false; // Privacy consent done in SPA
 		this.default_tooltip_messages = [
 			{ icon: "ph-hand-waving", text: __("Need help with anything?") },
@@ -76,9 +76,7 @@ class PAOWidget {
 
 		// Store access info for onboarding
 		this.can_use = access.can_use;
-		this.registration_status = access.status;
 		this.is_admin = access.is_admin;
-		this.pa_cloud_url = access.pa_cloud_url;
 		this.preferences = access.preferences || {};
 
 		// Not a member and not an admin -> server returns show_widget:false ->
@@ -116,14 +114,8 @@ class PAOWidget {
 		// Note: PAOBrowserTools auto-initializes when its script loads
 		// (see widget_browser_tools.js) - no need to call initialize() here
 
-		// AIDA-native sites (no PA Cloud URL) have no per-user registration to check.
-		if (this.can_use) {
-			if (access.status === "ready" && !access.pa_cloud_url) {
-				this.user_setup_complete = true;
-			} else {
-				await this.check_user_auth();
-			}
-		}
+		// AIDA has no per-user registration: a user who can use it is set up.
+		this.user_setup_complete = !!this.can_use;
 
 		// Check privacy consent from preferences (set during SPA onboarding)
 		if (this.can_use && this.user_setup_complete) {
@@ -908,21 +900,6 @@ class PAOWidget {
 					file_url: f.file_url,
 				}));
 
-			// Counts only — no messages, no urls, no bodies. Enough for the model
-			// to know there IS something to look at without shipping anything
-			// before the user has approved a capture.
-			let client_signals = null;
-			try {
-				if (window.PAODiagnostics) {
-					const counts = window.PAODiagnostics.counts();
-					if (counts.console || counts.failed_requests) {
-						client_signals = JSON.stringify({ recent_errors: counts });
-					}
-				}
-			} catch (e) {
-				/* signals are an optimisation; never block a message on them */
-			}
-
 			// Build context from current page for AIDA
 			let page_context = "";
 			try {
@@ -940,8 +917,6 @@ class PAOWidget {
 				file_urls: file_urls.length ? JSON.stringify(file_urls) : null,
 				attachments: attachments.length ? JSON.stringify(attachments) : null,
 				system_prompt_addendum: page_context || null,
-				client_signals: client_signals,
-				client_type: "widget",
 			};
 			// Right after Stop the server may still be closing the stopped turn
 			// and refuses a new one (417); retry briefly instead of failing.
@@ -1236,8 +1211,6 @@ class PAOWidget {
 		$chatWindow.slideDown(200, () => {
 			if (!this.can_use) {
 				PAOWidgetOnboarding.show_setup_required(this, "not_registered");
-			} else if (!this.user_setup_complete) {
-				PAOWidgetOnboarding.show_setup_required(this, "needs_setup");
 			} else if (!this.privacy_consent_complete) {
 				PAOWidgetOnboarding.show_setup_required(this, "needs_consent");
 			} else {
@@ -1439,16 +1412,6 @@ class PAOWidget {
 
 	stop_tooltip_animation() {
 		PAOWidgetTooltips.stop_tooltip_animation(this);
-	}
-
-	// --- User Auth — delegated to PAOWidgetOnboarding ---
-
-	async check_user_auth() {
-		return PAOWidgetOnboarding.check_user_auth(this);
-	}
-
-	show_chat_interface() {
-		PAOWidgetOnboarding.show_chat_interface(this);
 	}
 
 	// --- Teardown for hot-unmount ---

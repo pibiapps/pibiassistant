@@ -131,12 +131,6 @@ class TestAdminAPIPermissions(BaseAssistantTest):
 
         self._assert_blocked_for_non_admin(update_server_settings, server_enabled=1)
 
-    def test_bulk_toggle_tools_blocked_for_non_admin(self):
-        """Non-admin users cannot bulk toggle tools."""
-        from pibiassistant.api.admin_api import bulk_toggle_tools
-
-        self._assert_blocked_for_non_admin(bulk_toggle_tools, tool_names=[], enabled=True)
-
     def test_bulk_toggle_tools_by_category_blocked_for_non_admin(self):
         """Non-admin users cannot bulk toggle tools by category."""
         from pibiassistant.api.admin_api import bulk_toggle_tools_by_category
@@ -162,12 +156,6 @@ class TestAdminAPIPermissions(BaseAssistantTest):
     # =========================================================================
     # Read-only admin endpoints
     # =========================================================================
-
-    def test_get_tool_registry_blocked_for_non_admin(self):
-        """Non-admin users cannot view tool registry."""
-        from pibiassistant.api.admin_api import get_tool_registry
-
-        self._assert_blocked_for_non_admin(get_tool_registry)
 
     def test_get_plugin_stats_blocked_for_non_admin(self):
         """Non-admin users cannot view plugin stats."""
@@ -196,12 +184,6 @@ class TestAdminAPIPermissions(BaseAssistantTest):
     # =========================================================================
     # Verify admin access works for read-only endpoints
     # =========================================================================
-
-    def test_get_tool_registry_allowed_for_admin(self):
-        """Admin users can view tool registry."""
-        from pibiassistant.api.admin_api import get_tool_registry
-
-        self._assert_allowed_for_admin(get_tool_registry)
 
     def test_get_plugin_stats_allowed_for_admin(self):
         """Admin users can view plugin stats."""

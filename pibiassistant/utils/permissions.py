@@ -18,8 +18,6 @@ import frappe
 from frappe import get_doc
 
 PA_ADMIN_ROLES = ("System Manager", "PA Admin")
-PA_ACCESS_ROLES = PA_ADMIN_ROLES + ("PA User",)
-
 
 
 def get_roles(user: str) -> list:
@@ -48,16 +46,6 @@ def get_audit_permission_query_conditions(user=None):
 
     # No access for others
     return "1=0"
-
-
-def check_assistant_permission(user=None):
-    """Check if user has assistant access permission"""
-    if not user:
-        user = frappe.session.user
-
-    user_roles = frappe.get_roles(user)
-
-    return any(role in user_roles for role in PA_ACCESS_ROLES)
 
 
 def check_assistant_admin_permission(user=None):

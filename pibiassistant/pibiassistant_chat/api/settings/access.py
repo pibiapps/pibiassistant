@@ -14,7 +14,7 @@ from pibiassistant.pibiassistant_chat.gate import is_chat_enabled
 
 # Called on every page load to decide whether to render the chat widget.
 # Must work pre-auth so guests see an onboarding CTA; returns only a
-# boolean + a public reason string, never tenant data or tokens.
+# boolean + a public reason string, never site data or tokens.
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 def can_use_pao() -> dict:
     """Check if the current user can use AIDA."""
@@ -36,7 +36,7 @@ def can_use_pao() -> dict:
                 "enable_browser_diagnostics": False,
             }
 
-        # AIDA mode: when aida_api_key is configured, bypass cloud registration
+        # AIDA is usable once its API key is configured.
         if _aida_mode():
             from pibiassistant.pibiassistant_chat.api.privacy import has_acknowledged_privacy
 
@@ -59,10 +59,8 @@ def can_use_pao() -> dict:
                 "status": "ready" if has_role else "no_role",
                 "is_admin": is_admin,
                 "user": user,
-                "pa_cloud_url": "",
                 "enable_browser_diagnostics": False,
-                "preferences": {"quota_used": 0, "quota_limit": 999999,
-                                "privacy_consent_complete": has_acknowledged_privacy(user)},
+                "preferences": {"privacy_consent_complete": has_acknowledged_privacy(user)},
             }
 
         # No AIDA API key: nothing to talk to. The widget routes status "not_registered"
@@ -75,7 +73,6 @@ def can_use_pao() -> dict:
             "show_widget": True,
             "is_admin": is_admin,
             "user": user,
-            "pa_cloud_url": "",
             "enable_browser_diagnostics": bool(getattr(settings, "enable_browser_diagnostics", True)),
             "can_use": False,
             "status": "not_registered",
@@ -89,7 +86,6 @@ def can_use_pao() -> dict:
             "can_use": False,
             "status": "error",
             "is_admin": False,
-            "pa_cloud_url": "",  # Empty - widget won't show anyway on error
             "reason": _("Error checking AIDA availability"),
             # No enable_browser_diagnostics key here, deliberately: its
             # ABSENCE is what tells the client this is an inferred fail-open

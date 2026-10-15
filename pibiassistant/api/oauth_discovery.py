@@ -153,46 +153,6 @@ def jwks():
     return {"keys": []}
 
 
-# nosemgrep: guest-whitelisted-method — MCP server discovery is unauthenticated by spec so clients can find the server
-@frappe.whitelist(allow_guest=True, methods=["GET"])
-def mcp_discovery():
-    """
-    MCP-specific discovery endpoint.
-
-    Returns MCP server capabilities and endpoint information.
-    """
-    from pibiassistant import hooks
-
-    frappe_url = _get_public_base_url()
-
-    # Get MCP configuration from settings
-    mcp_protocol_version = "2025-06-18"
-    mcp_transport = "StreamableHTTP"
-    mcp_server_name = "pibiassistant"
-    try:
-        core_settings = frappe.get_single("PA Core Settings")
-        mcp_protocol_version = core_settings.mcp_protocol_version or mcp_protocol_version
-        mcp_transport = core_settings.mcp_transport_type or mcp_transport
-        mcp_server_name = core_settings.mcp_server_name or mcp_server_name
-    except Exception:
-        pass
-
-    return {
-        "mcp_endpoint": f"{frappe_url}/api/method/pibiassistant.api.pa_endpoint.handle_mcp",
-        "mcp_transport": mcp_transport,
-        "mcp_protocol_version": mcp_protocol_version,
-        "oauth_metadata_url": f"{frappe_url}/.well-known/openid-configuration",
-        "capabilities": {"tools": True, "prompts": False, "resources": False, "streaming": False},
-        "server_info": {
-            "name": hooks.app_name,
-            "version": hooks.app_version,
-            "description": hooks.app_description,
-            "title": hooks.app_title,
-            "publisher": hooks.app_publisher,
-        },
-    }
-
-
 def _get_frappe_authorization_server_metadata():
     """
     Get base authorization server metadata from Frappe.

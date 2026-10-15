@@ -32,8 +32,7 @@ screenshots failed while their approval card was still on screen.
 import json
 import re
 import time
-import uuid
-from typing import Any, Optional
+from typing import Any
 
 import frappe
 from frappe import _
@@ -532,31 +531,3 @@ def get_pending_browser_tool_calls(session_id: str | None = None) -> list[dict[s
         calls.append(call_data)
 
     return calls
-
-
-@frappe.whitelist(methods=["POST"])
-def test_realtime_connection() -> dict[str, Any]:
-    """
-    Test endpoint to verify realtime connection is working.
-    Call from browser console:
-        frappe.call({method: 'pibiassistant.plugins.pao.tools.browser_bridge.test_realtime_connection'})
-    Then check browser console for the test event.
-    """
-    user = frappe.session.user
-    test_id = str(uuid.uuid4())[:8]
-
-    frappe.publish_realtime(
-        event="pao_browser_tool_call",
-        message={
-            "call_id": f"TEST-{test_id}",
-            "tool_name": "test_ping",
-            "params": {"message": "Hello from server!", "timestamp": time.time()},
-        },
-        user=user,
-    )
-
-    return {
-        "status": "ok",
-        "message": f"Test event sent to user {user}. Check browser console for '[AIDA Browser Tools] Received tool call: test_ping'",
-        "test_id": test_id,
-    }

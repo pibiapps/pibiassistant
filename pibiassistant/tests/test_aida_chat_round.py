@@ -1,8 +1,6 @@
-"""AIDA chat round payload, model listing gate and document conversion without the chat gate."""
+"""AIDA chat round payload, model listing gate and the convert configuration message."""
 
 from unittest.mock import MagicMock, patch
-
-import frappe
 
 from pibiassistant.pibiassistant_chat.api import aida, models
 from pibiassistant.pibiassistant_chat.api.chat import aida_tools
@@ -43,30 +41,9 @@ class TestAidaRound(BaseAssistantTest):
             self.assertIn("error", models.get_available_models())
 
 
-class TestConvertWithoutChatGate(BaseAssistantTest):
-    def test_convert_document_does_not_need_chat_gate(self):
-        file_doc = frappe.get_doc(
-            {"doctype": "File", "file_name": "zz-conv.txt", "content": b"hello", "is_private": 1}
-        ).insert(ignore_permissions=True)
-        self.addCleanup(lambda: frappe.delete_doc("File", file_doc.name, force=1, ignore_permissions=True))
-        with patch("pibiassistant.pibiassistant_chat.api.settings.can_use_pao", return_value={"can_use": False}), patch.object(
-            aida, "convert_bytes_to_markdown", return_value=("# md", "")
-        ):
-            out = aida.convert_document(file_url=file_doc.file_url)
-        self.assertEqual(out, {"ok": True, "markdown": "# md", "filename": "zz-conv.txt"})
-
+class TestConvertConfig(BaseAssistantTest):
     def test_convert_missing_config_message(self):
         with patch.object(aida, "_get_convert_config", return_value=("", "")):
             md, err = aida.convert_bytes_to_markdown(b"x", "a.txt")
         self.assertEqual(md, "")
         self.assertIn("Document conversion is not configured", err)
-
-    def test_guest_is_refused(self):
-        with patch("frappe.session", MagicMock(user="Guest")):
-            with self.assertRaises(frappe.PermissionError):
-                aida._assert_chat_user()
-
-    def test_user_without_role_is_refused(self):
-        with patch("frappe.get_roles", return_value=["Guest"]), patch("frappe.session", MagicMock(user="nobody@example.com")):
-            with self.assertRaises(frappe.PermissionError):
-                aida._assert_chat_user()

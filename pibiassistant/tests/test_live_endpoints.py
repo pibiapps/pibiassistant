@@ -17,14 +17,13 @@ API = "pibiassistant.pibiassistant_chat.api."
 # PA Admin sidebar, hooks.py, patches. They must stay whitelisted functions.
 LIVE = {
     "aida": ["get_overview", "get_models", "test_connections"],
-    "auth": ["get_user_auth_status"],
     "chat.cancel": ["cancel_stream"],
     "chat.hitl": ["get_pending_interrupt"],
     "chat.messages": ["send_message", "resume_interrupt"],
     "chat.sessions": ["get_session_history", "get_user_sessions", "archive_session"],
     "discovery": ["should_show_banner", "dismiss_banner", "get_chat_status", "toggle_chat", "get_chat_analytics"],
     "models": ["get_available_models"],
-    "privacy": ["export_my_data", "erase_my_data", "restrict_my_processing"],
+    "privacy": ["acknowledge_privacy", "export_my_data", "erase_my_data", "restrict_my_processing"],
     "prompts": ["get_prompt_templates", "get_rendered_prompt"],
     "settings.access": ["can_use_pao"],
     "settings.uploads": ["upload_message_file"],
@@ -33,13 +32,18 @@ LIVE = {
     "voice": ["transcribe"],
 }
 
-# Modules that only held PA Cloud endpoints and were removed.
+# Modules that only held PA Cloud endpoints, or nothing anything called, and were removed.
 REMOVED_MODULES = [
+    "_attachment_validation",
+    "admin_stats",
     "analytics",
+    "auth",
     "billing",
+    "chat.debug_bundle",
     "connections",
     "documents",
     "events",
+    "init",
     "marketplace",
     "memories",
     "notifications",

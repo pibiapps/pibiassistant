@@ -14,56 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import json
-import os
 from typing import Optional
 
 import frappe
 from frappe import _
-
-# Constants
-DEFAULT_PORT = 8000  # Frappe's default port fallback
-
-
-def get_frappe_port():
-    """Get Frappe's actual running port from configuration"""
-    try:
-        # Method 1: Try to get from Frappe configuration
-        if hasattr(frappe, "conf") and hasattr(frappe.conf, "webserver_port"):
-            return int(frappe.conf.webserver_port)
-
-        # Method 2: Try to find common_site_config.json by traversing up
-        current_dir = os.getcwd()
-        search_dir = current_dir
-
-        # Walk up the directory tree to find the bench root (contains sites folder)
-        for _ in range(10):  # Limit iterations
-            sites_path = os.path.join(search_dir, "sites")
-            config_file = os.path.join(sites_path, "common_site_config.json")
-
-            if os.path.exists(sites_path) and os.path.isdir(sites_path):
-                if os.path.exists(config_file):
-                    # nosemgrep: frappe-security-file-traversal — bench-local common_site_config.json discovered by traversal from cwd
-                    with open(config_file) as f:
-                        common_config = json.load(f)
-                        if "webserver_port" in common_config:
-                            return int(common_config["webserver_port"])
-                break  # Found sites directory, stop searching
-
-            parent_dir = os.path.dirname(search_dir)
-            if parent_dir == search_dir:  # Reached root
-                break
-            search_dir = parent_dir
-
-        # Method 3: Try to get from environment
-        if "FRAPPE_SITE_PORT" in os.environ:
-            return int(os.environ["FRAPPE_SITE_PORT"])
-
-        # Fallback to default
-        return DEFAULT_PORT
-
-    except Exception:
-        return DEFAULT_PORT
 
 
 class assistantServer:
@@ -108,25 +62,6 @@ class assistantServer:
             frappe.log_error(title=_("Failed to disable MCP API"), message=str(e))
             return {"success": False, "message": _("Failed to disable MCP API: {0}").format(str(e))}
 
-    def get_status(self):
-        """Get server status"""
-        # Read directly from database to avoid cache issues
-        settings = frappe.get_single("PA Core Settings")
-
-        # Check if Assistant Core is enabled
-        is_enabled = bool(settings.server_enabled)
-
-        return {
-            "running": is_enabled,  # For backward compatibility
-            "enabled": is_enabled,
-            "api_endpoint": "/api/method/pibiassistant.api.pa_endpoint.handle_mcp",
-            "ping_endpoint": "/api/method/pibiassistant.api.admin_api.ping",
-            "protocol": "mcp",
-            "frappe_port": f"{get_frappe_port()} (detected)",
-            "status_note": "MCP API endpoints are part of Frappe's web server - no separate process required",
-        }
-
-
 # Global server instance
 _server_instance: Optional[assistantServer] = None
 
@@ -145,22 +80,10 @@ def enable_api():
     return server.enable()
 
 
-def disable_api():
-    """Disable the assistant MCP API"""
-    server = get_server_instance()
-    return server.disable()
-
-
 # Legacy functions for backward compatibility
 def start_server():
     """Legacy: Enable the assistant MCP API"""
     return enable_api()
-
-
-def get_server_status():
-    """Get server status"""
-    server = get_server_instance()
-    return server.get_status()
 
 
 def cleanup_old_logs():
@@ -192,8 +115,6 @@ def cleanup_old_logs():
 
     except Exception as e:
         frappe.log_error(title=_("Failed to cleanup assistant logs"), message=str(e))
-
-
 
 
 def enable_background_api():

@@ -462,26 +462,6 @@
 
 		// -- readers -----------------------------------------------------------
 
-		// Same MAX_AGE_MS cutoff snapshot()/rehydrate() already apply. Without it,
-		// one error early in the day would keep hinting "N console error(s)"
-		// forever while the drain (capped at 300s by the tool schema) can
-		// physically never reach it — the hint fires and the capture returns
-		// nothing. Warnings are excluded: they stay visible in snapshot() as
-		// context once a capture happens, but must not themselves trigger one.
-		counts() {
-			const cutoff = Date.now() - MAX_AGE_MS;
-			const consoleBuf = this._buffers.console;
-			const recentErrors = consoleBuf.filter((e) => e.level === "error" && e.last_at >= cutoff);
-			const consoleCount = recentErrors.reduce((n, e) => n + e.count, 0);
-			const failed = this._buffers.network.filter((e) => e.failed && e.at >= cutoff);
-			const newest = Math.max(0, ...recentErrors.map((e) => e.last_at), ...failed.map((e) => e.at));
-			return {
-				console: consoleCount,
-				failed_requests: failed.length,
-				newest_age_s: newest ? Math.round((Date.now() - newest) / 1000) : null,
-			};
-		},
-
 		snapshot(options) {
 			const opts = options || {};
 			// `== null` rather than `||`: an explicit 0 (e.g. max_console: 0)

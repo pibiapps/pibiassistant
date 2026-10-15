@@ -10,7 +10,7 @@ def _resolve_read_only_map(tool_names: list, registry) -> dict:
     """Map each tool name to whether it is read-only (MCP readOnlyHint == true).
 
     Reuses the MCP endpoint's category resolver and annotation mapping so the
-    settings UI and the tools/list annotation AR keys on stay in lockstep.
+    settings UI and the MCP tools/list annotation stay in lockstep.
     Any failure degrades a tool to NOT read-only (safe default: it will "ask").
     """
     try:

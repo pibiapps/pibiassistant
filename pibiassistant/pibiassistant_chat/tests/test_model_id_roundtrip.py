@@ -95,7 +95,7 @@ class TestAidaRelayCarriesTheModel(unittest.TestCase):
 
 
 class TestResumeUsesServerOwnedMessage(unittest.TestCase):
-    def _resume(self, client_message_id):
+    def _resume(self):
         relay_mock = MagicMock()
         with (
             patch("frappe.init"),
@@ -107,20 +107,18 @@ class TestResumeUsesServerOwnedMessage(unittest.TestCase):
             patch("pibiassistant.pibiassistant_chat.api.chat.aida_stream._relay_aida_stream", relay_mock),
             patch("pibiassistant.pibiassistant_chat.api.chat.aida_stream.release_turn") as release,
             patch.object(aida_tools, "peek_pending", return_value={"message_id": "PENDING1"}),
-            patch("pibiassistant.pibiassistant_chat.api.auth._ar_user_id", return_value="u"),
         ):
             relay._relay_ar_interrupt_resume(
                 session_id="s1",
                 interrupt_response=[{"interruptId": "i1", "response": "approve"}],
                 user="u@x.com",
                 site="site",
-                message_id=client_message_id,
                 model_id=MODEL,
             )
         return relay_mock, release
 
-    def test_foreign_client_id_is_ignored(self):
-        relay_mock, release = self._resume("ZZBBB")
+    def test_resume_continues_the_pending_message(self):
+        relay_mock, release = self._resume()
         self.assertEqual(relay_mock.call_args.kwargs["continue_from_message_id"], "PENDING1")
         self.assertEqual(relay_mock.call_args.kwargs["model_id"], MODEL)
         release.assert_called_once_with("s1")

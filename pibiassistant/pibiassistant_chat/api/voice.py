@@ -2,8 +2,8 @@
 # Copyright (C) 2025 Paul Clinton
 # AGPL-3.0 License
 
-"""Voice-to-text proxy. Forwards browser audio to the AIDA Voice API
-or to AIDA (legacy path). Gates the call on PA Chat being enabled."""
+"""Voice-to-text proxy. Forwards browser audio to the AIDA Voice API.
+Gates the call on PA Chat being enabled."""
 
 import frappe
 from frappe import _

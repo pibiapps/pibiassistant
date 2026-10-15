@@ -8,40 +8,6 @@ from frappe import _
 
 
 @frappe.whitelist()
-def get_tool_registry() -> dict:
-    """Fetch assistant Tool Registry with detailed information."""
-    frappe.only_for(["System Manager", "PA Admin"])
-    from pibiassistant.utils.plugin_manager import get_plugin_manager
-
-    try:
-        plugin_manager = get_plugin_manager()
-        tools = plugin_manager.get_all_tools()
-        enabled_plugins = plugin_manager.get_enabled_plugins()
-
-        formatted_tools = []
-        for tool_name, tool_info in tools.items():
-            formatted_tools.append(
-                {
-                    "name": tool_name.replace("_", " ").title(),
-                    "category": tool_info.plugin_name.replace("_", " ").title(),
-                    "category_id": tool_info.plugin_name,
-                    "description": tool_info.description,
-                    "enabled": tool_info.plugin_name in enabled_plugins,
-                }
-            )
-
-        formatted_tools.sort(key=lambda x: (x["category"], x["name"]))
-
-        return {"tools": formatted_tools}
-    except Exception as e:
-        frappe.log_error(
-            title="Failed to get tool registry",
-            message=f"Failed to get tool registry: {str(e)}",
-        )
-        return {"tools": []}
-
-
-@frappe.whitelist()
 def get_plugin_stats() -> dict:
     """Get plugin statistics for admin dashboard."""
     frappe.only_for(["System Manager", "PA Admin"])

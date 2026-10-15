@@ -29,7 +29,6 @@ the same object, so Frappe's whitelist check passes transparently.
 # Plugin management
 from pibiassistant.api.admin.plugins import (  # noqa: F401
     get_plugin_stats,
-    get_tool_registry,
     get_tool_stats,
     toggle_plugin,
 )
@@ -59,12 +58,10 @@ from pibiassistant.api.admin.skills import (  # noqa: F401
 # Usage statistics & connectivity
 from pibiassistant.api.admin.stats import (  # noqa: F401
     get_usage_statistics,
-    ping,
 )
 
 # Tool configuration
 from pibiassistant.api.admin.tools import (  # noqa: F401
-    bulk_toggle_tools,
     bulk_toggle_tools_by_category,
     get_available_roles,
     get_tool_configurations,
