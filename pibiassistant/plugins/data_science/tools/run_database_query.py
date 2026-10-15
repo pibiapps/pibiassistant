@@ -165,6 +165,11 @@ class QueryAndAnalyse(BaseTool):
         """Validate query for security - only SELECT statements allowed"""
         query_upper = query.upper().strip()
 
+        # No comments at all: the checks below run on the query without comments,
+        # but MariaDB executes /*! ... */ ones, so a forbidden table could hide there.
+        if re.search(r"/\*|--|#", query):
+            return {"is_valid": False, "error": "SQL comments are not allowed."}
+
         # Remove comments and extra whitespace
         query_clean = re.sub(r"--.*?\n|/\*.*?\*/", "", query_upper, flags=re.DOTALL)
         query_clean = re.sub(r"\s+", " ", query_clean).strip()

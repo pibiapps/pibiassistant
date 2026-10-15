@@ -56,11 +56,6 @@ class DocumentDelete(BaseTool):
                     "type": "string",
                     "description": "The document name/ID to delete (e.g., 'CUST-00001', 'SINV-00001')",
                 },
-                "force": {
-                    "type": "boolean",
-                    "default": False,
-                    "description": "Force deletion even if there are dependencies. Use with caution.",
-                },
             },
             "required": ["doctype", "name"],
         }
@@ -69,7 +64,6 @@ class DocumentDelete(BaseTool):
         """Delete an existing document"""
         doctype = arguments.get("doctype")
         name = arguments.get("name")
-        force = arguments.get("force", False)
 
         # Same guard the other document tools use: blocks deletes of code-execution and
         # schema/permission DocTypes, then defers to Frappe's own delete permission.
@@ -113,10 +107,8 @@ class DocumentDelete(BaseTool):
 
             # Delete document
             try:
-                if force:
-                    frappe.delete_doc(doctype, name, force=True)
-                else:
-                    frappe.delete_doc(doctype, name)
+                # never force: the link checks stop a delete that would leave orphans
+                frappe.delete_doc(doctype, name)
 
                 frappe.db.commit()
 
@@ -130,7 +122,7 @@ class DocumentDelete(BaseTool):
             except frappe.LinkExistsError as link_error:
                 return {
                     "success": False,
-                    "error": f"Cannot delete {doctype} '{name}' because it is linked to other documents. Use force=true to override.",
+                    "error": f"Cannot delete {doctype} '{name}' because it is linked to other documents.",
                     "doctype": doctype,
                     "name": name,
                     "dependency_error": True,
