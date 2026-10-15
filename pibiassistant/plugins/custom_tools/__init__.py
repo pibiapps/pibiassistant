@@ -21,7 +21,7 @@ This plugin aggregates and manages tools from external Frappe apps,
 providing a unified interface for third-party tool discovery.
 """
 
-from .plugin import CustomToolsPlugin
+from .plugin import CustomToolsPlugin  # noqa: F401 (re-export)
 
 __version__ = "1.0.0"
 __author__ = "pibiAssistant Team"

@@ -12,7 +12,6 @@ Handles validation and lifecycle management for skills.
 """
 
 import re
-from typing import Any, Dict, List
 
 import frappe
 from frappe import _

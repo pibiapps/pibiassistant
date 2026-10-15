@@ -19,7 +19,6 @@ Test suite for Document Tools using Plugin Architecture
 Tests document operations through the tool registry
 """
 
-import json
 import unittest
 from contextlib import ExitStack
 from unittest.mock import MagicMock, patch

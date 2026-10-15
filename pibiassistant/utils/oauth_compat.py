@@ -24,7 +24,6 @@ the Frappe version and routing to the appropriate settings source:
 """
 
 import frappe
-from frappe import _
 
 
 def is_frappe_v16_or_later():

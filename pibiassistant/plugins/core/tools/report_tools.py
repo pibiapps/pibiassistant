@@ -14,8 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import json
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import frappe
 from frappe import _
@@ -239,7 +238,7 @@ class ReportTools:
                     # Try with empty filters first
                     result = ReportTools._execute_query_report(report_doc, {}, get_columns_only=True)
                     columns = result.get("columns", [])
-                except Exception as e:
+                except Exception:
                     # If that fails, try with default company
                     try:
                         default_company = frappe.db.get_single_value("Global Defaults", "default_company")

@@ -18,7 +18,6 @@
 Base class for all MCP tools with configuration and dependency management.
 """
 
-import json
 import re
 import time
 import traceback

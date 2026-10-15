@@ -88,8 +88,6 @@ class DocumentSubmit(BaseTool):
         if not validation_result["success"]:
             return validation_result
 
-        user_role = validation_result["role"]
-
         try:
             # Check if document exists
             if not frappe.db.exists(doctype, name):

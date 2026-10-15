@@ -371,7 +371,7 @@ def restore_version(prompt_name: str, version_id: str) -> bool:
 
     # Apply reverted changes
     for change in version_data.get("changed", []):
-        field, old_value, new_value = change[0], change[1], change[2]
+        field, old_value = change[0], change[1]
         if hasattr(prompt_doc, field):
             setattr(prompt_doc, field, old_value)
 

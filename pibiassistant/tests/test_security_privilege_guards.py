@@ -2,7 +2,6 @@
 
 import unittest
 
-import frappe
 
 from pibiassistant.core.security_config import filter_sensitive_fields, is_doctype_accessible
 from pibiassistant.plugins.core.field_guard import privileged_fields_attempted

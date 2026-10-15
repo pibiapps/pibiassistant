@@ -21,8 +21,7 @@ Provides comprehensive dashboard creation, management, and CRUD operations
 for both Insights app and core Frappe Dashboard.
 """
 
-import json
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 import frappe
 from frappe import _
@@ -95,12 +94,8 @@ class CreateDashboard(BaseTool):
         try:
             dashboard_name = arguments.get("dashboard_name")
             chart_names = arguments.get("chart_names", [])
-            doctype = arguments.get("doctype")  # Optional now
-            filters = arguments.get("filters", {})
             share_with = arguments.get("share_with", [])
             auto_refresh = arguments.get("auto_refresh", True)
-            refresh_interval = arguments.get("refresh_interval", "1_hour")
-            template_type = arguments.get("template_type", "custom")
             mobile_optimized = arguments.get("mobile_optimized", True)
 
             # Validate that charts exist

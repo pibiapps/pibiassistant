@@ -178,7 +178,7 @@ class TestListDocumentsDocstatusDefault(BaseAssistantTest):
         self.assertEqual(data_call_filters(get_list), {"docstatus": 1})
 
     def test_applied_default_is_visible_in_filters_applied(self):
-        with list_documents_harness(submittable=True) as get_list:
+        with list_documents_harness(submittable=True):
             result = DocumentList().execute({"doctype": "Purchase Invoice"})
 
         self.assertEqual(result["filters_applied"].get("docstatus"), 1)

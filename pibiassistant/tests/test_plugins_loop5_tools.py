@@ -2,7 +2,7 @@
 analyze_business_data errors, dashboard sharing and chart schema, get_skill paging, file lookup, emoji."""
 
 import re
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import frappe
 

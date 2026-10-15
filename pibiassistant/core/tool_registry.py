@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional
 import frappe
 
 from pibiassistant.core.base_tool import BaseTool
-from pibiassistant.utils.plugin_manager import ToolInfo, get_plugin_manager
+from pibiassistant.utils.plugin_manager import get_plugin_manager
 
 
 def get_role_access_by_parent(parents: List[str]) -> Dict[str, List[Dict[str, Any]]]:

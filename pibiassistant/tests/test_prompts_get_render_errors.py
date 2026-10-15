@@ -5,7 +5,7 @@ from unittest.mock import patch
 import frappe
 
 from pibiassistant.api.handlers import prompts
-from pibiassistant.api.handlers.prompts import PromptTemplateManager, handle_prompts_get
+from pibiassistant.api.handlers.prompts import handle_prompts_get
 
 
 def _doc(engine, template, regex=""):

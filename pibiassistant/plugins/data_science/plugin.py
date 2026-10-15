@@ -21,7 +21,6 @@ Provides data analysis and file processing tools.
 
 from typing import Any, Dict, List, Optional, Tuple
 
-import frappe
 from frappe import _
 
 from pibiassistant.plugins.base_plugin import BasePlugin
@@ -67,7 +66,7 @@ class DataSciencePlugin(BasePlugin):
             return can_enable, error
 
         try:
-            import numpy as np
+            import numpy as np  # noqa: F401 (availability check)
             import pandas as pd
 
             df = pd.DataFrame({"test": [1, 2, 3]})

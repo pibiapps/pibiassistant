@@ -126,7 +126,7 @@ class TestLifecycleTools(unittest.TestCase):
         email = "zz-assign-test@example.invalid"
         if frappe.db.exists("User", email):
             frappe.delete_doc("User", email, force=True, ignore_permissions=True)
-        user = frappe.get_doc(
+        frappe.get_doc(
             {"doctype": "User", "email": email, "first_name": "ZZ Assign Test", "send_welcome_email": 0, "enabled": 1,
              "user_type": "System User", "roles": [{"role": "System Manager"}, {"role": "Sales Manager"}]}
         ).insert(ignore_permissions=True)

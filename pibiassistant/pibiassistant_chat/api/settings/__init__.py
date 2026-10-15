@@ -1,6 +1,8 @@
 # pibiAssistant - Settings API package
 # Copyright (C) 2025 Paul Clinton
 # AGPL-3.0 License
+# ruff: noqa: F401 — this package re-exports its submodules' endpoints so the
+# short paths (pibiassistant_chat.api.<name>) keep resolving for Frappe
 
 """
 Core access, widget and uploads APIs.

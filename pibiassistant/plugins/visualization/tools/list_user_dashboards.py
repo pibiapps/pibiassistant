@@ -20,10 +20,9 @@ List User Dashboards Tool - List all dashboards accessible to current user
 List all dashboards accessible to the current user with filtering options.
 """
 
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import frappe
-from frappe import _
 
 from pibiassistant.core.base_tool import BaseTool
 

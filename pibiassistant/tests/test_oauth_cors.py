@@ -26,14 +26,12 @@ Regression tests for: https://github.com/paborana/pibiassistant/issues/129
 
 import base64
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import frappe
 
 from pibiassistant.api.oauth_cors import (
-    _AUTH_PATCH_INSTALLED,
     _handle_oauth_token_endpoint_auth,
-    _install_auth_header_patch,
 )
 
 

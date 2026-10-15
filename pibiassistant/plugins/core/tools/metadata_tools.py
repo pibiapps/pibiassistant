@@ -17,7 +17,6 @@
 from typing import Any, Dict, List
 
 import frappe
-from frappe import _
 
 from pibiassistant.plugins.query_errors import log_failure
 

@@ -2,7 +2,6 @@ import json
 import os
 import re
 
-import frappe
 
 from pibiassistant.tests.base_test import BaseAssistantTest
 

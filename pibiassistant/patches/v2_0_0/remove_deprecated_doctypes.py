@@ -26,7 +26,6 @@ These are replaced by the new dynamic discovery system with Redis caching.
 """
 
 import frappe
-from frappe import _
 
 
 def execute():

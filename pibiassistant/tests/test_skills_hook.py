@@ -25,7 +25,6 @@ from unittest.mock import patch
 import frappe
 
 from pibiassistant.api.handlers.resources import (
-    SkillManager,
     handle_resources_list,
     handle_resources_read,
 )

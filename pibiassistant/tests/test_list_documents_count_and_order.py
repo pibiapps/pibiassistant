@@ -88,7 +88,7 @@ class TestCountQueryNoDict(BaseAssistantTest):
     def test_count_does_not_raise_on_submittable_doctype(self):
         """Item Price + docstatus filter previously triggered the scalar error."""
         tool = DocumentList()
-        with list_harness(submittable=True) as gl:
+        with list_harness(submittable=True):
             result = tool.execute(
                 {
                     "doctype": "Item Price",
@@ -100,7 +100,7 @@ class TestCountQueryNoDict(BaseAssistantTest):
     def test_count_does_not_raise_on_sales_invoice(self):
         """Sales Invoice is submittable, so docstatus is appended to filters."""
         tool = DocumentList()
-        with list_harness(submittable=True) as gl:
+        with list_harness(submittable=True):
             result = tool.execute({"doctype": "Sales Invoice"})
             self.assertTrue(result.get("success"), f"Got: {result}")
 

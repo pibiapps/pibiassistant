@@ -18,4 +18,4 @@
 Constants and definitions module for pibiAssistant
 """
 
-from .definitions import *
+from .definitions import *  # noqa: F403 (re-export)

@@ -23,13 +23,11 @@ import json
 from typing import Any, Dict, List
 
 import frappe
-from frappe import _
 
 from pibiassistant.core.base_tool import BaseTool
 from pibiassistant.plugins.data_science.frames import clean_number
 from pibiassistant.plugins.limits import clamp_limit
 from pibiassistant.plugins.query_errors import client_error_message, log_failure
-from pibiassistant.plugins.query_errors import log_failure
 
 MAX_CORRELATION_FIELDS = 15
 MAX_CORRELATION_PAIRS = 20
@@ -183,8 +181,8 @@ class AnalyzeFrappeData(BaseTool):
     def _check_dependencies(self) -> Dict[str, Any]:
         """Check if required data science libraries are available"""
         try:
-            import numpy as np
-            import pandas as pd
+            import numpy as np  # noqa: F401 (availability check)
+            import pandas as pd  # noqa: F401 (availability check)
 
             return {"success": True}
         except ImportError as e:

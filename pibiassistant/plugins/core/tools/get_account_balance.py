@@ -28,7 +28,6 @@ from frappe.utils import cstr, date_diff, flt, getdate, nowdate
 
 from pibiassistant.core.base_tool import BaseTool
 from pibiassistant.plugins.core import doc_actions
-from pibiassistant.plugins.limits import clamp_limit
 from pibiassistant.plugins.query_errors import log_failure
 
 MAX_OUTSTANDING = 20

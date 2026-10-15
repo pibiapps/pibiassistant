@@ -11,7 +11,7 @@ from unittest import mock
 
 import frappe
 
-from pibiassistant.tests.test_skill_package_parse import good_entries, make_zip
+from pibiassistant.tests.test_skill_package_parse import make_zip
 from pibiassistant.utils import skill_import
 from pibiassistant.utils.skill_import import SkillImportError, export_package, import_zip_bytes, read_file
 from pibiassistant.utils.skill_package import build_skill_package, parse_skill_package
@@ -101,7 +101,9 @@ class TestSkillImportService(unittest.TestCase):
         self.assertEqual(frappe.db.count("PA Skill", {"skill_id": NAME}), 1)
 
     def test_version_without_metadata_is_bumped_on_update(self):
-        plain = lambda body: make_zip({f"{NAME}/SKILL.md": f"---\nname: {NAME}\ndescription: d\n---\n{body}"})
+        def plain(body):
+            return make_zip({f"{NAME}/SKILL.md": f"---\nname: {NAME}\ndescription: d\n---\n{body}"})
+
         self.assertEqual(self._import(plain("one"))["version"], "1.0.0")
         self.assertEqual(self._import(plain("two"))["version"], "1.0.1")
 
@@ -213,8 +215,6 @@ class TestRealPackages(unittest.TestCase):
     def test_every_package_imports_exports_and_reads_back_identically(self):
         report = []
         for path in self.paths:
-            with open(path, "rb") as handle:
-                original = parse_skill_package(handle.read()) if False else None
             raw = open(path, "rb").read()
             try:
                 pkg = parse_skill_package(raw)

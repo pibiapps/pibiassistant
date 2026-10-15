@@ -25,7 +25,6 @@ import os
 from typing import Any, Dict
 
 import frappe
-from frappe import _
 
 
 def after_migrate():
@@ -977,7 +976,7 @@ def _sync_tool_configurations():
         plugin_manager = get_plugin_manager()
 
         # Get all tools from all discovered plugins (not just enabled)
-        discovered_plugins = plugin_manager.get_discovered_plugins()
+        plugin_manager.get_discovered_plugins()
         all_tools = plugin_manager.get_all_tools()
 
         # Also get external tools from hooks

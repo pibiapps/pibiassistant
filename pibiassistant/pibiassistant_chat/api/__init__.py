@@ -13,6 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# ruff: noqa: F401 — this package re-exports its submodules' endpoints so the
+# short paths (pibiassistant_chat.api.<name>) keep resolving for Frappe
 
 # PA Chat — REST and streaming API endpoints.
 

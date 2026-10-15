@@ -84,7 +84,6 @@ class DocumentCreate(BaseTool):
 
         # Import security validation
         from pibiassistant.core.security_config import (
-            filter_sensitive_fields,
             validate_document_access,
         )
 

@@ -72,8 +72,8 @@ class VisualizationPlugin(BasePlugin):
         # Check Frappe environment
         try:
             # Test basic imports and functionality
-            import matplotlib.pyplot as plt
-            import numpy as np
+            import matplotlib.pyplot as plt  # noqa: F401 (availability check)
+            import numpy as np  # noqa: F401 (availability check)
             import pandas as pd
 
             # Test Frappe dashboard capabilities
@@ -83,7 +83,7 @@ class VisualizationPlugin(BasePlugin):
 
             # Test data access
             test_df = pd.DataFrame({"test": [1, 2, 3]})
-            result = test_df.sum()
+            test_df.sum()
 
             self.logger.info("Visualization plugin validation passed")
             return True, None

@@ -5,7 +5,8 @@ import unittest
 
 from pibiassistant.plugins.core.tools.list_documents import normalize_filter_shapes
 
-DATE = lambda f: "Date" if f == "posting_date" else "Data"
+def DATE(f):
+    return "Date" if f == "posting_date" else "Data"
 
 
 class TestFilterShapes(unittest.TestCase):

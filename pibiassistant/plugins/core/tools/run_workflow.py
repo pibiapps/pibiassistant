@@ -155,9 +155,6 @@ class RunWorkflow(BaseTool):
                 new_status = status_names.get(new_docstatus, str(new_docstatus))
                 changes.append(f"Status: {old_status} → {new_status}")
 
-            # Get workflow information for the response
-            workflow_info = self._get_workflow_info(updated_doc, workflow_name)
-
             return {
                 "success": True,
                 "message": _("Workflow action '{0}' executed successfully").format(action),
@@ -234,35 +231,6 @@ class RunWorkflow(BaseTool):
         except Exception as e:
             log_failure("Workflow Transitions Error", e)
             return []
-
-    def _get_workflow_info(self, doc, workflow_name):
-        """Get comprehensive workflow information"""
-        try:
-            workflow_doc = frappe.get_doc("Workflow", workflow_name)
-            current_state = getattr(doc, workflow_doc.workflow_state_field, None)
-
-            # Get state information
-            state_info = {}
-            for state in workflow_doc.states:
-                if state.state == current_state:
-                    state_info = {
-                        "state": state.state,
-                        "doc_status": state.doc_status,
-                        "allow_edit": state.allow_edit,
-                        "is_optional_state": getattr(state, "is_optional_state", 0),
-                    }
-                    break
-
-            return {
-                "workflow_name": workflow_name,
-                "current_state": current_state,
-                "state_info": state_info,
-                "workflow_field": workflow_doc.workflow_state_field,
-            }
-
-        except Exception as e:
-            log_failure("Workflow Info Error", e)
-            return {"workflow_name": workflow_name}
 
 
 # Make sure class name matches file name for discovery

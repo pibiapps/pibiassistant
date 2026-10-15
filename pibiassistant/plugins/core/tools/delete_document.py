@@ -89,7 +89,7 @@ class DocumentDelete(BaseTool):
 
             # Get document first to check for dependencies and permissions
             try:
-                doc = frappe.get_doc(doctype, name)
+                frappe.get_doc(doctype, name)
             except frappe.PermissionError:
                 return permission_error_result(
                     frappe.PermissionError(),
@@ -119,7 +119,7 @@ class DocumentDelete(BaseTool):
                     "message": f"{doctype} '{name}' deleted successfully",
                 }
 
-            except frappe.LinkExistsError as link_error:
+            except frappe.LinkExistsError:
                 return {
                     "success": False,
                     "error": f"Cannot delete {doctype} '{name}' because it is linked to other documents.",

@@ -21,7 +21,7 @@ Provides common setup and utilities for all test classes
 
 import json
 from contextlib import contextmanager
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import frappe
 

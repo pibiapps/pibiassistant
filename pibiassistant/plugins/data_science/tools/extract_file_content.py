@@ -230,17 +230,17 @@ class ExtractFileContent(BaseTool):
 
         # Check required libraries
         try:
-            import pypdf
+            import pypdf  # noqa: F401 (availability check)
         except ImportError:
             missing_deps.append("pypdf")
 
         try:
-            import PIL
+            import PIL  # noqa: F401 (availability check)
         except ImportError:
             missing_deps.append("Pillow")
 
         try:
-            import pandas
+            import pandas  # noqa: F401 (availability check)
         except ImportError:
             missing_deps.append("pandas")
 

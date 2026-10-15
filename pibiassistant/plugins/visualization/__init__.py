@@ -29,7 +29,7 @@ Provides:
 - Interactive dashboard components
 """
 
-from .plugin import VisualizationPlugin
+from .plugin import VisualizationPlugin  # noqa: F401 (re-export)
 
 __version__ = "1.0.0"
 __author__ = "pibiAssistant Team"

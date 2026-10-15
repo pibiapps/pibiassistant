@@ -29,8 +29,6 @@ from collections import OrderedDict
 from contextlib import ExitStack
 from unittest.mock import MagicMock, patch
 
-import frappe
-from werkzeug.wrappers import Request, Response
 
 from pibiassistant.tests.base_test import BaseAssistantTest
 from pibiassistant.utils.tool_category_detector import (

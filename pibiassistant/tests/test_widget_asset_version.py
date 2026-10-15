@@ -35,7 +35,6 @@ class TestWidgetAssetVersion(unittest.TestCase):
 
     def test_it_changes_when_a_widget_file_changes(self):
         import os
-        import tempfile
 
         before = self.hooks._widget_asset_revision()
         widget_dir = self.hooks._WIDGET_ASSET_DIR

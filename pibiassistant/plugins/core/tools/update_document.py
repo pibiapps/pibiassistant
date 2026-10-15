@@ -19,7 +19,7 @@ Document Update Tool for Core Plugin.
 Updates existing Frappe documents.
 """
 
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, Optional, Set
 
 import frappe
 from frappe import _

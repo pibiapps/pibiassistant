@@ -18,9 +18,7 @@
 Test suite for Analysis Tools using Plugin Architecture
 """
 
-import unittest
 
-import frappe
 
 from pibiassistant.core.tool_registry import get_tool_registry
 from pibiassistant.tests.base_test import BaseAssistantTest
