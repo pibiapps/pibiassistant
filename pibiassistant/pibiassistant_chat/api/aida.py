@@ -62,18 +62,27 @@ _MODELS_STALE_SECONDS = 24 * 3600
 
 
 def _fetch_models(api_url, api_key):
-    """The upstream model list, cached on success. Detail is logged, never returned to callers."""
+    """The upstream model list, cached on success. Detail is logged, never returned to callers.
+
+    A failure is remembered for a minute: while AIDA is down, every page that asks for the
+    models would otherwise wait the 10 s timeout and log one more error."""
+    cache = frappe.cache()
+    down_key = f"pa_aida_models_down:{api_url}"
+    failed = {"success": False, "providers": {}, "error": _("Could not load the AIDA models. Please try again.")}
+    if cache.get_value(down_key, expires=True):
+        return failed
     try:
         r = requests.get(f"{api_url}/api/v1/models", headers={"X-API-Key": api_key}, timeout=10)
     except Exception as e:
         frappe.log_error(title="AIDA Models Error", message=str(e)[:500])
-        return {"success": False, "providers": {}, "error": _("Could not load the AIDA models. Please try again.")}
+        cache.set_value(down_key, 1, expires_in_sec=60)
+        return failed
     if r.status_code != 200:
         frappe.log_error(title="AIDA Models Error", message=f"HTTP {r.status_code}: {r.text[:300]}")
-        return {"success": False, "providers": {}, "error": _("Could not load the AIDA models. Please try again.")}
+        cache.set_value(down_key, 1, expires_in_sec=60)
+        return failed
     data = r.json()
     if data.get("providers"):
-        cache = frappe.cache()
         cache.set_value(f"pa_aida_models:{api_url}", data, expires_in_sec=_MODELS_CACHE_SECONDS)
         cache.set_value(f"pa_aida_models_stale:{api_url}", data, expires_in_sec=_MODELS_STALE_SECONDS)
     return data
@@ -173,7 +182,10 @@ def get_models(refresh=0):
     if not api_url or not api_key:
         return {"success": False, "providers": {}, "error": _("AIDA is not configured.")}
 
-    if not cint(refresh):
+    if cint(refresh):
+        # an explicit refresh always asks AIDA, even inside the one-minute failure window
+        frappe.cache().delete_value(f"pa_aida_models_down:{api_url}")
+    else:
         cache = frappe.cache()
         cached = cache.get_value(f"pa_aida_models:{api_url}", expires=True)
         if cached:
