@@ -80,16 +80,6 @@
     "content_file": "get_doctype_info.md"
   },
   {
-    "skill_id": "run-database-query-usage",
-    "title": "How to Use run_database_query",
-    "description": "SQL queries with analysis_type, validation, table naming conventions, JOINs, and aggregations",
-    "skill_type": "Tool Usage",
-    "linked_tool": "run_database_query",
-    "status": "Published",
-    "visibility": "Public",
-    "content_file": "run_database_query.md"
-  },
-  {
     "skill_id": "generate-report-usage",
     "title": "How to Use generate_report",
     "description": "Report workflow — report_list, report_requirements, and generate_report — with common reports by module",
@@ -98,16 +88,6 @@
     "status": "Published",
     "visibility": "Public",
     "content_file": "generate_report.md"
-  },
-  {
-    "skill_id": "run-python-code-usage",
-    "title": "How to Use run_python_code",
-    "description": "Sandboxed Python execution — actual available libraries, date handling pitfalls, tools API, security restrictions",
-    "skill_type": "Tool Usage",
-    "linked_tool": "run_python_code",
-    "status": "Published",
-    "visibility": "Public",
-    "content_file": "run_python_code.md"
   },
   {
     "skill_id": "run-workflow-usage",

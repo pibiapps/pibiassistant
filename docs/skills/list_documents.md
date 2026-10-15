@@ -193,4 +193,4 @@ Returns `count: 0` with `unresolved_filters.customer.suggestions: ["Grant Plasti
 - **Child tables** cannot be queried directly — query the parent DocType instead
 - **Permission filters** are applied automatically — results only include documents the user can read
 - **Link fields** store the `name` (ID), not the display value — use the ID in filters
-- **Maximum limit is 1000** — for larger datasets, use `run_database_query` with SQL
+- **Maximum limit is 1000** — for totals over larger datasets, use `aggregate_documents`

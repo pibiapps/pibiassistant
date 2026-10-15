@@ -15,7 +15,6 @@ from pibiassistant.plugins.query_errors import (
     client_error_message,
     permission_error_result,
     single_doctype_message,
-    strip_schema,
 )
 from pibiassistant.tests.base_test import BaseAssistantTest
 
@@ -127,10 +126,6 @@ class TestDbErrorsAreGeneric(BaseAssistantTest):
             self.assertTrue(message)
             self.assertNotIn("SQL", message)
             self.assertNotIn("_abc123", message)
-
-    def test_strip_schema(self):
-        schema = frappe.conf.db_name
-        self.assertNotIn(schema, strip_schema(f"Table '{schema}.tabFoo' doesn't exist"))
 
     def test_list_documents_maps_db_error(self):
         with patch("frappe.get_list", side_effect=ProgrammingError(1064, "syntax near x")):

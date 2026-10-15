@@ -487,7 +487,6 @@ class MyWriteTool(BaseTool):
 
 PRIVILEGED_TOOLS = {
     "delete_document",
-    "run_python_code",
     "my_dangerous_tool",  # Add your tool here
 }
 

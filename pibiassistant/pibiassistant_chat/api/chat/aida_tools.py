@@ -38,8 +38,8 @@ PENDING_TTL_SECONDS = 1800
 TRUST_TTL_SECONDS = 4 * 3600
 _TIMEOUT = (10, 120)
 
-# The browser tools need a live Desk page, `fetch` reaches arbitrary hosts and
-# run_python_code / run_database_query are open-ended: none of them are offered.
+# The browser tools need a live Desk page and `fetch` reaches arbitrary hosts:
+# none of them are offered.
 READ_TOOLS = frozenset(
     {
         "get_doctype_info",

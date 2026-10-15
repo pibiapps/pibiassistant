@@ -262,7 +262,7 @@ class TestSkillPermissions(BaseAssistantTest):
 
         frappe.set_user(self.NON_ADMIN_USER)
         doc = frappe.get_doc("PA Skill", created.name)
-        doc.linked_tool = "run_python_code"
+        doc.linked_tool = "delete_document"
         with self.assertRaises(frappe.PermissionError):
             doc.save()
 

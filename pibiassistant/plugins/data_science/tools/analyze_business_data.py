@@ -41,7 +41,7 @@ class AnalyzeFrappeData(BaseTool):
 
     ⚡ **INSTANT INSIGHTS** (vs 20+ lines of pandas code):
     ✅ analyze_business_data(doctype="Sales Invoice", analysis_type="trends")
-    ❌ run_python_code with pd.read_sql + groupby + pivot + calculations...
+    ❌ hand-written SQL + pandas groupby + pivot + calculations...
 
     📊 **5 READY-TO-USE ANALYSIS TYPES**:
     • 'profile' → Complete data overview (nulls, types, unique counts, field stats)

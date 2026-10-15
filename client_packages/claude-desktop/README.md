@@ -13,10 +13,8 @@ A **Claude Desktop Extension** that connects your **Claude Desktop** application
 ## 🌟 Features
 
 ### 📊 **Data Analysis & Visualization**
-- **Execute Python Code** - Run custom Python scripts with full Frappe framework access
 - **Statistical Analysis** - Comprehensive analysis of business data with trends and correlations
 - **Interactive Visualizations** - Create bar charts, line graphs, pie charts, and heatmaps
-- **Custom SQL Queries** - Execute complex database queries for business intelligence
 
 ### 📋 **Document Management**
 - **CRUD Operations** - Create, read, update, and delete Frappe documents

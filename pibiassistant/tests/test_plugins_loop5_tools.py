@@ -118,22 +118,6 @@ class TestLoop5Tools(BaseAssistantTest):
         finally:
             frappe.set_user("Administrator")
 
-    def test_run_python_code_errors_have_no_emoji(self):
-        from pibiassistant.plugins.data_science.tools.run_python_code import ExecutePythonCode
-
-        tool = ExecutePythonCode()
-        blocked = tool._scan_for_dangerous_operations("eval('1')")
-        self.assertFalse(blocked["success"])
-        self.assertNotRegex(blocked["error"], EMOJI)
-        imports = tool._check_and_handle_imports("import matplotlib.pyplot as plt\nx = 1")
-        self.assertFalse(imports["success"])
-        self.assertNotRegex(imports["error"], EMOJI)
-        frappe.local.lang = "es"
-        try:
-            self.assertNotRegex(tool._scan_for_dangerous_operations("eval('1')")["error"], EMOJI)
-        finally:
-            frappe.local.lang = "en"
-
     def test_value_error_codes_map_to_format_message(self):
         from pymysql.err import DataError, OperationalError
 

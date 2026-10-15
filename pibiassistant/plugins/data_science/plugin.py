@@ -16,7 +16,7 @@
 
 """
 Data Science Plugin for pibiAssistant.
-Provides Python code execution, data analysis, and visualization tools.
+Provides data analysis and file processing tools.
 """
 
 from typing import Any, Dict, List, Optional, Tuple
@@ -32,7 +32,6 @@ class DataSciencePlugin(BasePlugin):
     Plugin for data science and analysis capabilities.
 
     Provides tools for:
-    - Python code execution with Frappe context
     - Statistical data analysis with pandas/numpy
     - Business intelligence and insights
     - File processing and AI analysis (PDF, images, CSV, documents)
@@ -43,7 +42,7 @@ class DataSciencePlugin(BasePlugin):
         return {
             "name": "data_science",
             "display_name": "Data Science & Analytics",
-            "description": "Python code execution, statistical analysis, and file processing with AI capabilities",
+            "description": "Statistical analysis and file processing with AI capabilities",
             "version": "1.0.0",
             "author": "pibiAssistant Team",
             "dependencies": ["pandas", "numpy"],
@@ -53,9 +52,7 @@ class DataSciencePlugin(BasePlugin):
     def get_tools(self) -> List[str]:
         """Get list of tools provided by this plugin"""
         return [
-            "run_python_code",
             "analyze_business_data",
-            "run_database_query",
             "extract_file_content",  # File content extraction tool
         ]
 
@@ -87,7 +84,6 @@ class DataSciencePlugin(BasePlugin):
         return {
             "experimental": {
                 "data_analysis": True,
-                "python_execution": True,
                 "statistical_analysis": True,
                 "business_intelligence": True,
             },

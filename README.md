@@ -87,7 +87,7 @@ Expone **34 herramientas** para las operaciones diarias:
 | Reportes | `report_list`, `report_requirements`, `generate_report` |
 | Aprobaciones | `get_pending_approvals`, `run_workflow` |
 | Schema | `get_doctype_info` |
-| Analítica | `run_python_code`, `run_database_query`, `analyze_business_data` |
+| Analítica | `analyze_business_data` |
 | Archivos | `extract_file_content`, `attach_file`, `create_upload_link`, `generate_document` |
 | Correo | `send_email` |
 | Skills | `get_skill` |

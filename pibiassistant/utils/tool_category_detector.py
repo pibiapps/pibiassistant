@@ -40,12 +40,8 @@ PERM_TYPE_CATEGORIES = {
 }
 
 # Tools that are always categorized as privileged (hardcoded list)
-# These tools have elevated access - can delete data, execute code, or run queries
+# These tools have elevated access - can delete data
 PRIVILEGED_TOOLS = {
-    "execute_python_code",
-    "run_python_code",
-    "query_and_analyze",
-    "run_database_query",
     "delete_document",
 }
 
@@ -328,8 +324,6 @@ TOOL_TITLES = {
     "aggregate_documents": "Aggregate documents",
     "get_aida_status": "AIDA status",
     "get_pending_approvals": "Pending approvals",
-    "run_database_query": "Run database query",
-    "run_python_code": "Run Python code",
     "create_dashboard_chart": "Create dashboard chart",
     "generate_report": "Generate report",
     "report_list": "List reports",

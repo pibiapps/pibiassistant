@@ -55,15 +55,6 @@ def log_failure(title: str, exc: Exception) -> None:
     frappe.log_error(title=title[:140], message=str(exc)[:2000])
 
 
-def strip_schema(text: str) -> str:
-    """Drop the database name from driver text such as "Table '_db.tabX' doesn't exist"."""
-    schema = getattr(frappe.conf, "db_name", None)
-    text = str(text)
-    if schema:
-        text = text.replace(f"`{schema}`.", "").replace(f"{schema}.", "").replace(schema, "database")
-    return text
-
-
 def single_doctype_message(doctype: Any) -> Optional[str]:
     """Message for a Single DocType, which has no rows to list or search; None otherwise."""
     if not doctype or not isinstance(doctype, str):

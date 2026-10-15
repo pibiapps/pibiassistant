@@ -137,7 +137,6 @@ Close,Cerrar
 Cloud Message ID,ID de mensaje en la nube
 Cloud Message ID for linking with streaming events,ID de mensaje en la nube para enlazar con eventos de streaming
 Cloud URL,URL de la nube
-Code Execution Limits,Límites de ejecución de código
 Collect page diagnostics,Recopilar diagnósticos de la página
 Comma-separated list of allowed values for 'select' and 'multiselect' types,Lista separada por comas de valores permitidos para los tipos 'select' y 'multiselect'
 Completed {0} of 1 step,Completado {0} de 1 paso
@@ -147,7 +146,6 @@ Configure,Configurar
 Configure MCP (Model Context Protocol) server identity and capabilities. These values are reported to MCP clients during initialization and discovery.,Configura la identidad y las capacidades del servidor MCP (Model Context Protocol). Estos valores se comunican a los clientes MCP durante la inicialización y el descubrimiento.
 "Configure OAuth 2.0 settings for MCP clients (e.g., Claude Desktop, MCP Inspector)","Configura los ajustes de OAuth 2.0 para clientes MCP (p. ej., Claude Desktop, MCP Inspector)"
 Configure how long audit logs are retained. A daily scheduled job automatically cleans up logs older than the configured retention period.,Configura cuánto tiempo se conservan los registros de auditoría. Una tarea programada diaria elimina automáticamente los registros anteriores al periodo de retención configurado.
-"Configure resource limits for the run_python_code tool to prevent runaway code from crashing the system. These limits protect against infinite loops, memory exhaustion, and excessive recursion.","Configura los límites de recursos de la herramienta run_python_code para evitar que un código descontrolado bloquee el sistema. Estos límites protegen frente a bucles infinitos, agotamiento de memoria y recursión excesiva."
 Configure role access,Configurar acceso por rol
 Configure which roles can access this tool. Leave empty to allow all roles.,Configura qué roles pueden acceder a esta herramienta. Déjalo vacío para permitir todos los roles.
 Connection appears to have stalled. Please try again.,La conexión parece haberse detenido. Inténtalo de nuevo.
@@ -279,7 +277,6 @@ Errored,Con error
 Executing,En ejecución
 Execution Details,Detalles de ejecución
 Execution Time (seconds),Tiempo de ejecución (segundos)
-Execution Timeout (seconds),Tiempo de ejecución máximo (segundos)
 Expand,Expandir
 Exposes OAuth server capabilities at <code>/.well-known/oauth-authorization-server</code>. Required for auto-discovery.,Expone las capacidades del servidor OAuth en <code>/.well-known/oauth-authorization-server</code>. Necesario para el autodescubrimiento.
 Exposes resource server info at <code>/.well-known/oauth-protected-resource</code>,Expone la información del servidor de recursos en <code>/.well-known/oauth-protected-resource</code>
@@ -370,7 +367,6 @@ LLM Mode,Modo LLM
 Last Toggled At,Última alternancia
 Last Used,Último uso
 Last-writer-wins guard. Monotonically increasing per completed turn.,Protección de último escritor gana. Aumenta de forma monótona con cada turno completado.
-Limits Info,Información de límites
 Link Filter Resolution Error,Error al resolver el filtro de enlace
 Link Search Error,Error de búsqueda de enlaces
 Linked Tool,Herramienta vinculada
@@ -396,15 +392,8 @@ MCP tool calls made during this message,Llamadas a herramientas MCP realizadas d
 Main MCP StreamableHTTP endpoint URL. Use this URL when connecting Claude Desktop or MCP Inspector.,URL del endpoint principal MCP StreamableHTTP. Usa esta URL al conectar Claude Desktop o MCP Inspector.
 Manage MCP tool plugins. Plugins extend the MCP server with additional tools and capabilities.,Gestiona los plugins de herramientas MCP. Los plugins amplían el servidor MCP con herramientas y capacidades adicionales.
 Manage the settings for the assistant Server.,Gestiona los ajustes del servidor del asistente.
-Max CPU Time (seconds),Tiempo de CPU máximo (segundos)
 Max Context Tokens,Máximo de tokens de contexto
-Max Memory (MB),Memoria máxima (MB)
-Max Recursion Depth,Profundidad máxima de recursión
-"Maximum CPU time allowed. Unlike wall-clock timeout, this limits actual processing time. Range: 1-300 seconds.","Tiempo de CPU máximo permitido. A diferencia del tiempo de espera real, limita el tiempo efectivo de procesamiento. Rango: 1-300 segundos."
-Maximum memory allowed for code execution. Prevents memory exhaustion attacks. Range: 64-2048 MB.,Memoria máxima permitida para la ejecución de código. Evita ataques de agotamiento de memoria. Rango: 64-2048 MB.
-"Maximum recursion depth allowed. Prevents stack overflow from deeply recursive code. Range: 50-1000. Frappe internals (frappe.get_doc, frappe.get_all) recurse well past 100, so keep this at the default unless you have a reason to lower it.","Profundidad máxima de recursión permitida. Evita el desbordamiento de pila en código muy recursivo. Rango: 50-1000. Las funciones internas de Frappe (frappe.get_doc, frappe.get_all) recursan bastante por encima de 100, así que mantén el valor predeterminado salvo que tengas un motivo para reducirlo."
 Maximum tokens to use for page context,Máximo de tokens a usar para el contexto de la página
-Maximum wall-clock time allowed for code execution. Code that exceeds this limit will be terminated. Range: 1-300 seconds.,Tiempo real máximo permitido para la ejecución de código. El código que lo supere se terminará. Rango: 1-300 segundos.
 Mermaid Diagram,Diagrama Mermaid
 Message Order,Orden del mensaje
 Message Retention (days),Retención de mensajes (días)
@@ -575,7 +564,6 @@ Publish prompt,Publicar prompt
 Publish skill,Publicar skill
 Published,Publicado
 Python traceback captured for unhandled exceptions,Traceback de Python capturado en excepciones no controladas
-Query and Analyse Error,Error al consultar y analizar
 Quick actions,Acciones rápidas
 Quota Exceeded,Cuota superada
 Rate limit exceeded. Please try again in {0} seconds.,Límite de solicitudes superado. Inténtalo de nuevo en {0} segundos.
@@ -1093,14 +1081,6 @@ Which items are below their reorder level?,¿Qué artículos están por debajo d
 Summarise my hours,Resumir mis horas
 Timesheets this week,Partes de horas de esta semana
 Summarise the hours logged in my timesheets this week.,Resume las horas registradas en mis partes de horas esta semana.
-Security: Empty query not allowed,Seguridad: no se permiten consultas vacías
-"Security: {0} operations not allowed in read-only mode. Only SELECT, SHOW, DESCRIBE, and EXPLAIN queries are permitted.","Seguridad: las operaciones {0} no están permitidas en modo de solo lectura. Solo se admiten consultas SELECT, SHOW, DESCRIBE y EXPLAIN."
-"Security: Only SELECT, SHOW, DESCRIBE, and EXPLAIN queries are allowed in read-only mode. Query starts with: {0}","Seguridad: en modo de solo lectura solo se admiten consultas SELECT, SHOW, DESCRIBE y EXPLAIN. La consulta empieza por: {0}"
-Security: Nested {0} operations not allowed in read-only mode,Seguridad: no se permiten operaciones {0} anidadas en modo de solo lectura
-Security: Database method '{0}' is not allowed in read-only mode. This method can modify data and is blocked for security.,Seguridad: el método de base de datos '{0}' no está permitido en modo de solo lectura. Puede modificar datos y está bloqueado por seguridad.
-Security: Database method '{0}' is not available in read-only mode. Available methods: {1},Seguridad: el método de base de datos '{0}' no está disponible en modo de solo lectura. Métodos disponibles: {1}
-Security: User '{0}' lacks System Manager role required for code execution. Current roles: {1},Seguridad: el usuario '{0}' no tiene el rol System Manager necesario para ejecutar código. Roles actuales: {1}
-Security: User '{0}' is disabled,Seguridad: el usuario '{0}' está desactivado
 This PDF file is damaged or cannot be read.,Este archivo PDF está dañado o no se puede leer.
 The voice service is unreachable. Please try again later.,El servicio de voz no está accesible. Inténtalo de nuevo más tarde.
 The voice service could not transcribe the audio (error {0}).,El servicio de voz no pudo transcribir el audio (error {0}).
@@ -1153,7 +1133,6 @@ Document ID is required,El ID del documento es obligatorio
 Unknown DocType '{0}' in id '{1}',DocType desconocido '{0}' en el id '{1}'
 Document not found: {0},Documento no encontrado: {0}
 Permission denied: {0},Permiso denegado: {0}
-Query execution failed: {0},Falló la ejecución de la consulta: {0}
 Workflow execution failed: {0},Falló la ejecución del flujo de trabajo: {0}
 Document {0} '{1}' not found,Documento {0} '{1}' no encontrado
 No workflow configured for {0},No hay flujo de trabajo configurado para {0}
@@ -1187,32 +1166,6 @@ Failed to cleanup assistant logs,No se pudieron limpiar los registros del asiste
 "Filter on '{0}': '{1}' needs a list of values.","Filtro sobre '{0}': '{1}' necesita una lista de valores."
 "Filter on '{0}': '{1}' is not a number; {2} fields take numeric values (Check fields take 0 or 1).","Filtro sobre '{0}': '{1}' no es un número; los campos {2} aceptan valores numéricos (los campos Check aceptan 0 o 1)."
 "Content truncated. Call get_skill again with offset={0} to continue, or read pa://skills/{1} for the whole text.","Contenido truncado. Vuelve a llamar a get_skill con offset={0} para continuar, o lee pa://skills/{1} para ver el texto completo."
-"Added ignore_index=True to pd.concat()","Se añadió ignore_index=True a pd.concat()"
-"Added warning about chained indexing","Se añadió un aviso sobre indexación encadenada"
-"matplotlib, seaborn, plotly, and scipy are NOT available in this sandbox. Plots cannot be rendered back to the caller. For charts, use the dashboard tools (create_dashboard_chart, create_dashboard) instead of plotting libraries.","matplotlib, seaborn, plotly y scipy NO están disponibles en este entorno aislado. Los gráficos no se pueden devolver a quien llama. Para gráficos, usa las herramientas de panel (create_dashboard_chart, create_dashboard) en lugar de librerías de dibujo."
-"Import statements detected that are not available or needed:","Se detectaron sentencias de importación no disponibles o innecesarias:"
-"Problematic imports found:","Importaciones problemáticas encontradas:"
-"Available pre-loaded libraries (use directly, no imports needed):","Librerías precargadas disponibles (úsalas directamente, sin importar):"
-"Example correct usage:","Ejemplo de uso correcto:"
-"Security: {0}","Seguridad: {0}"
-"Unicode Error: Code contains characters that cannot be encoded in UTF-8. Please remove or replace non-standard Unicode characters.","Error de Unicode: el código contiene caracteres que no se pueden codificar en UTF-8. Elimina o sustituye los caracteres Unicode no estándar."
-"Unicode Processing Error: {0}","Error al procesar Unicode: {0}"
-"Dangerous SQL operation detected in db.sql()","Operación SQL peligrosa detectada en db.sql()"
-"Dangerous SQL operation detected in frappe.db.sql()","Operación SQL peligrosa detectada en frappe.db.sql()"
-"Code execution via exec() not allowed","No se permite ejecutar código con exec()"
-"Code evaluation via eval() not allowed","No se permite evaluar código con eval()"
-"Dynamic imports via __import__() not allowed","No se permiten importaciones dinámicas con __import__()"
-"Code compilation not allowed","No se permite compilar código"
-"Frappe framework modification not allowed","No se permite modificar el framework Frappe"
-"Frappe local context modification not allowed","No se permite modificar el contexto local de Frappe"
-"Frappe session modification not allowed","No se permite modificar la sesión de Frappe"
-"File system access not allowed","No se permite el acceso al sistema de archivos"
-"User input not allowed in code execution","No se permite la entrada de usuario en la ejecución de código"
-"Database write operation db.set_value() not allowed","No se permite la escritura en base de datos con db.set_value()"
-"Database delete operation not allowed","No se permite borrar en la base de datos"
-"Database insert operation not allowed","No se permite insertar en la base de datos"
-"Database truncate operation not allowed","No se permite truncar en la base de datos"
-"Network access not allowed","No se permite el acceso a la red"
 "The file data is not valid base64.","Los datos del archivo no son base64 válido."
 "Error uploading file. Please try again.","Error al subir el archivo. Inténtalo de nuevo."
 "New: AIDA by pibiCo","Novedad: AIDA de pibiCo"

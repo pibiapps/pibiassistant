@@ -1,4 +1,4 @@
-"""Chat/MCP write tools and the SQL tool must not reach privilege or credential data, System Manager included."""
+"""Chat/MCP write tools must not reach privilege or credential data, System Manager included."""
 
 import unittest
 
@@ -6,7 +6,6 @@ import frappe
 
 from pibiassistant.core.security_config import filter_sensitive_fields, is_doctype_accessible
 from pibiassistant.plugins.core.field_guard import privileged_fields_attempted
-from pibiassistant.plugins.data_science.tools.run_database_query import QueryAndAnalyse
 
 
 class TestPrivilegeGuards(unittest.TestCase):
@@ -30,15 +29,3 @@ class TestPrivilegeGuards(unittest.TestCase):
             for k in ("reset_password_key", "api_secret", "client_secret"):
                 self.assertEqual(out[k], "***RESTRICTED***", (dt, k))
 
-    def test_sql_denylist(self):
-        tool = QueryAndAnalyse()
-        bad = [
-            "SELECT * FROM __Auth", "select `password` from `__Auth`", "SELECT * FROM tabSessions",
-            "SELECT reset_password_key FROM tabUser", "SELECT client_secret FROM `tabOAuth Client`",
-            "SELECT LOAD_FILE('/etc/passwd')", "SELECT SLEEP(5)", "SELECT * FROM information_schema.tables",
-            "SELECT * FROM mysql.user", "SELECT 1 INTO OUTFILE '/tmp/x'",
-        ]
-        for q in bad:
-            self.assertFalse(tool._validate_query_security(q)["is_valid"], q)
-        for q in ("SELECT name, status FROM tabToDo", "SELECT COUNT(*) FROM `tabSales Invoice` WHERE docstatus = 1"):
-            self.assertTrue(tool._validate_query_security(q)["is_valid"], q)

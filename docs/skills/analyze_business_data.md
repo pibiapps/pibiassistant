@@ -66,7 +66,7 @@ The `analyze_business_data` tool performs statistical analysis and data profilin
 3. **Use `filters` to narrow** — e.g., `{"docstatus": 1}` for only submitted documents.
 4. **Use `date_field`** — for trends, specify the business date: `"posting_date"`, `"transaction_date"`, etc.
 5. **Increase `limit` for accuracy** — default 1000 may not be representative. Use up to 10000.
-6. **For complex analysis, use `run_python_code`** — this tool handles standard patterns; custom analysis needs code.
+6. **For custom totals and groupings, use `aggregate_documents`** — this tool handles standard patterns.
 
 ## Common Patterns
 

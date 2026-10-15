@@ -29,7 +29,7 @@ class TestAnnotationsAndTitles(unittest.TestCase):
     def test_titles(self):
         self.assertEqual(tool_title("create_document"), "Create document")
         self.assertEqual(tool_title("search"), "Search")
-        self.assertEqual(tool_title("run_python_code"), "Run Python code")
+        self.assertEqual(tool_title("create_dashboard_chart"), "Create dashboard chart")
 
     def test_plain_writes_are_not_destructive_and_stay_on_the_site(self):
         hints = tool_annotations("create_document", "write")

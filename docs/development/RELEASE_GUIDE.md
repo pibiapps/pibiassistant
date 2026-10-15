@@ -129,7 +129,7 @@ Two 2.5.1 changes were lost this way — `Fix/run python code…` (#237) and
 though the title were the commit message, because it becomes one:
 
 ```
-fix: apply return_variables as a filter in run_python_code
+fix: clamp the limit argument in list_documents
 ```
 
 ## Release Notes
