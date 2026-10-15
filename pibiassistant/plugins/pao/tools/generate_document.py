@@ -28,7 +28,7 @@ from typing import Any, ClassVar
 
 import frappe
 from frappe import _
-from frappe.utils import format_datetime, now_datetime
+from frappe.utils import escape_html, format_datetime, now_datetime
 
 from pibiassistant.core.base_tool import BaseTool
 from pibiassistant.plugins.pao.tools.rich_blocks import (
@@ -244,8 +244,20 @@ class GenerateDocument(BaseTool):
             strip=True,
             strip_comments=True,
         )
+        # Images only inline (data:) or from this site: WeasyPrint and wkhtmltopdf fetch
+        # every src from the server, so an outside or internal URL would be an SSRF.
+        cleaned = self._IMG_SRC.sub(self._drop_foreign_src, cleaned)
         # An image whose src had a disallowed scheme loses the attribute; a bare <img> makes get_pdf raise KeyError.
         return self._IMG_WITHOUT_SRC.sub(self._img_alt_text, cleaned)
+
+    _IMG_SRC: ClassVar[re.Pattern] = re.compile(r'(<img\b[^>]*?)\s+src\s*=\s*"([^"]*)"', re.IGNORECASE)
+
+    @staticmethod
+    def _drop_foreign_src(match: re.Match) -> str:
+        src = match.group(2).strip()
+        site = frappe.utils.get_url().rstrip("/") + "/"
+        local = src.startswith("data:") or src.startswith(site) or (src.startswith("/") and src[1:2] not in ("/", "\\"))
+        return match.group(0) if local else match.group(1)
 
     _IMG_WITHOUT_SRC: ClassVar[re.Pattern] = re.compile(r"<img\b(?![^>]*\bsrc\s*=)[^>]*>", re.IGNORECASE)
 
@@ -294,7 +306,9 @@ class GenerateDocument(BaseTool):
 
         context = {
             "body": body,
-            "title": title,
+            # the title comes from the LLM: escaped for the HTML and stripped for the CSS string
+            "title": escape_html(title) if title else title,
+            "title_css": re.sub(r'["\\<>\r\n]', "", title or ""),
             "subtitle": None,
             "generated_date": generated_date,
             "page_size": page_size,
