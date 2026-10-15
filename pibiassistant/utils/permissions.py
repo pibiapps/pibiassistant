@@ -191,6 +191,23 @@ def user_can_access_shared_doc(doc, user: str = None) -> bool:
     return bool(doc.is_system and published)
 
 
+def has_shared_doc_permission(doc, ptype=None, user=None) -> bool:
+    """has_permission hook for PA Skill and Prompt Template.
+
+    The role permissions give PA User read/write on every record, and
+    permission_query_conditions only filters lists: without this hook a user could
+    open or edit someone else's skill or template by name. Others may only read
+    what user_can_access_shared_doc lets them see; only the owner or an admin writes."""
+    user = user or frappe.session.user
+    if doc.is_new() or check_assistant_admin_permission(user):
+        return True
+    if user in (doc.owner_user, doc.owner):
+        return True
+    if ptype in ("read", "print", "export"):
+        return user_can_access_shared_doc(doc, user)
+    return False
+
+
 _USAGE_DOCTYPES = ("PA Skill", "Prompt Template")
 
 

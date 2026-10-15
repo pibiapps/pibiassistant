@@ -464,6 +464,8 @@ permission_query_conditions.update(
 )
 
 has_permission = {
+    "PA Skill": "pibiassistant.utils.permissions.has_shared_doc_permission",
+    "Prompt Template": "pibiassistant.utils.permissions.has_shared_doc_permission",
     "PA Chat Message": ("pibiassistant.pibiassistant_chat.utils.permissions.has_pao_message_permission"),
     "PA Chat Usage Log": ("pibiassistant.pibiassistant_chat.utils.permissions.has_pao_usage_log_permission"),
     "PA Chat User Preferences": (

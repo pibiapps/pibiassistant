@@ -21,6 +21,7 @@ from jinja2 import BaseLoader, TemplateSyntaxError
 from jinja2.sandbox import SandboxedEnvironment
 
 from pibiassistant.plugins.limits import clamp_limit
+from pibiassistant.utils.permissions import check_assistant_admin_permission
 from pibiassistant.utils.safe_format import safe_format
 
 
@@ -31,6 +32,41 @@ class PromptTemplate(Document):
         self.validate_template_syntax()
         self.validate_arguments_match_template()
         self.validate_visibility_settings()
+        self.validate_publish_permission()
+
+    def validate_publish_permission(self):
+        """Only System Manager / PA Admin may publish, share or mark as system a template.
+
+        Published Public/Shared templates are served to every MCP client through
+        prompts/get, so a non-admin publishing one would inject instructions
+        org-wide. Same rule as PA Skill: non-admins work on Draft + Private, and a
+        template published to others is frozen for them."""
+        if check_assistant_admin_permission():
+            return
+        if self.is_new():
+            if self.status != "Draft" or self.visibility != "Private" or self.is_system:
+                frappe.throw(
+                    _("Only an PA Admin or System Manager can create a template that is not Draft/Private"),
+                    frappe.PermissionError,
+                )
+            return
+        if (
+            (self.has_value_changed("status") and self.status == "Published")
+            or (self.has_value_changed("visibility") and self.visibility in ("Shared", "Public"))
+            or self.has_value_changed("is_system")
+        ):
+            frappe.throw(
+                _("Only an PA Admin or System Manager can publish or share this template"),
+                frappe.PermissionError,
+            )
+        if self.status == "Published" and self.visibility in ("Shared", "Public"):
+            frappe.throw(
+                _(
+                    "This template is published to other users: set it back to Draft or Private "
+                    "first, or ask an admin to make the change"
+                ),
+                frappe.PermissionError,
+            )
 
     def validate_prompt_id(self):
         """Ensure prompt_id is URL-safe and unique."""
