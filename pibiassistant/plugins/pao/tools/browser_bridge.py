@@ -177,18 +177,13 @@ def send_browser_tool_call(
         "params": params,
         "session_id": session_id,
     }
-    if session_id:
-        frappe.publish_realtime(
-            event="pao_browser_tool_call",
-            message=message,
-            room=f"task_progress:{session_id}",
-        )
-    else:
-        frappe.publish_realtime(
-            event="pao_browser_tool_call",
-            message=message,
-            user=user,
-        )
+    # The user's own room (task_progress:<id> can be joined by anyone who knows
+    # the id); the widget only answers calls of its own session_id.
+    frappe.publish_realtime(
+        event="pao_browser_tool_call",
+        message=message,
+        user=user,
+    )
 
 
 def _remember_call_owner(call_id: str, user: str) -> None:

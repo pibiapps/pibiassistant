@@ -33,19 +33,18 @@ def _is_processing_restricted(user: str | None = None) -> bool:
 
 
 def _emit_socket_event(session_id, data):
-    """Emit a Socket.IO event scoped to a single session room.
+    """Emit a Socket.IO event to the session owner's own room.
 
-    Clients (widget + SPA) join the matching ``task_progress:<id>`` room via
-    Frappe's ``task_subscribe`` socket event when they start a session, so
-    events for one tab/conversation never reach other tabs the same user has
-    open. We pass ``room=`` directly (rather than ``task_id=``) because it is
-    more explicit about scoping — these aren't real background tasks.
+    Not to ``task_progress:<id>``: any socket may join that room with
+    ``task_subscribe`` knowing the id, while the user room is joined only by the
+    user's authenticated sockets. Each tab (widget and SPA) keeps the events of
+    its own conversation by ``session_id``.
     """
     try:
         frappe.publish_realtime(
             event="pao_message_stream",
             message=data,
-            room=f"task_progress:{session_id}",
+            user=frappe.session.user,
             after_commit=False,
         )
     except Exception as e:
