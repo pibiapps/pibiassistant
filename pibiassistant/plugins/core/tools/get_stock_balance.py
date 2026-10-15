@@ -32,6 +32,8 @@ from pibiassistant.plugins.query_errors import log_failure
 
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 200
+# Safety cap on the rows read to compute the totals (every Bin of a large stock otherwise)
+MAX_SCAN_ROWS = 50000
 QTY_NOTE = (
     "actual_qty is what is physically in the warehouse; reserved_qty is promised to sales orders; ordered_qty "
     "is on open purchase orders; projected_qty = actual - reserved + ordered (+ planned). Values are in the "
@@ -175,7 +177,7 @@ class GetStockBalance(BaseTool):
             "Bin",
             filters=filters,
             fields=["item_code", "warehouse", "actual_qty", "reserved_qty", "ordered_qty", "projected_qty", "valuation_rate", "stock_value", "stock_uom"],
-            limit_page_length=0,
+            limit_page_length=MAX_SCAN_ROWS,
         )
 
     @staticmethod
@@ -190,7 +192,7 @@ class GetStockBalance(BaseTool):
             filters=filters,
             fields=["item_code", "warehouse", "sum(actual_qty) as actual_qty", "sum(stock_value_difference) as stock_value"],
             group_by="item_code, warehouse",
-            limit_page_length=0,
+            limit_page_length=MAX_SCAN_ROWS,
         )
         for r in rows:
             qty = flt(r.get("actual_qty"))
