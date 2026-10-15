@@ -26,6 +26,5 @@
 # grant stops being owner-scoped.
 
 pibiassistant/pibiassistant_chat/doctype/pa_chat_message/pa_chat_message.json
-pibiassistant/pibiassistant_chat/doctype/pa_chat_usage_log/pa_chat_usage_log.json
 pibiassistant/pibiassistant_chat/doctype/pa_chat_user_preferences/pa_chat_user_preferences.json
 pibiassistant/pibiassistant_chat/doctype/pa_chat_banner_dismissal/pa_chat_banner_dismissal.json

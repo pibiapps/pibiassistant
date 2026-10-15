@@ -36,8 +36,7 @@ def export_my_data() -> dict:
     """
     Export all data for the current user (GDPR Article 20 — Data Portability).
 
-    Returns structured JSON with all user data from AR core and companion apps,
-    plus local PA Chat data.
+    Returns structured JSON with the user's PA Chat data held on this site.
     """
     user = frappe.session.user
 
@@ -62,7 +61,6 @@ def export_my_data() -> dict:
             "show_suggested_prompts": bool(prefs.show_suggested_prompts),
         }
 
-    # Message count (content already exported from AR side)
     pao_data["pao_messages_count"] = frappe.db.count("PA Chat Message", {"user": user})
 
     pao_data["pao_messages"] = frappe.get_all(
@@ -81,10 +79,9 @@ def erase_my_data(password: str | None = None) -> dict:
     """
     Delete all data for the current user (GDPR Article 17 — Right to Erasure).
 
-    Requires password confirmation for safety. Deletes data from:
-    1. AR core (conversations, messages, streaming events, token usage, profile)
-    2. Companion apps via RuntimeGate (memories, documents, billing anonymization)
-    3. Local PA Chat data (messages, preferences)
+    Requires password confirmation for safety. Deletes the user's PA Chat data on
+    this site (messages, session state, preferences, attached files) and their
+    OAuth Bearer Tokens.
     """
     user = frappe.session.user
 
@@ -129,16 +126,6 @@ def erase_my_data(password: str | None = None) -> dict:
     prefs_name = frappe.db.get_value("PA Chat User Preferences", {"user": user}, "name")
     frappe.db.delete("PA Chat User Preferences", {"user": user})
 
-    # PA Usage Log — ships with the app; safe no-op if table absent.
-    usage_log_deleted = 0
-    try:
-        usage_log_deleted = frappe.db.count("PA Chat Usage Log", {"user": user})
-        frappe.db.delete("PA Chat Usage Log", {"user": user})
-    except Exception as e:
-        frappe.log_error(
-            title="PA GDPR Erasure", message=f"PA Chat Usage Log cleanup skipped for {user}: {e}"
-        )
-
     # OAuth Bearer Token — invalidates any mobile / SDK session still
     # using the user's tokens. Compatibility note: active mobile
     # sessions will need to re-authenticate after erasure.
@@ -170,7 +157,7 @@ def erase_my_data(password: str | None = None) -> dict:
         message=(
             f"Erased AIDA data for {user}: "
             f"messages={local_deleted}, files={files_deleted}, "
-            f"usage_log={usage_log_deleted}, oauth_tokens={oauth_deleted}, "
+            f"oauth_tokens={oauth_deleted}, "
             f"preferences={1 if prefs_name else 0}"
         ),
     )
@@ -178,7 +165,6 @@ def erase_my_data(password: str | None = None) -> dict:
     result = {"deleted": {}}
     result["deleted"]["pao_messages"] = local_deleted
     result["deleted"]["pao_preferences"] = 1 if prefs_name else 0
-    result["deleted"]["pao_usage_log"] = usage_log_deleted
     result["deleted"]["pao_oauth_tokens"] = oauth_deleted
     result["deleted"]["pao_attached_files"] = files_deleted
     result["status"] = "success"
@@ -191,8 +177,7 @@ def restrict_my_processing(restrict: bool = True) -> dict:
     """
     Restrict or unrestrict data processing (GDPR Article 18).
 
-    When restricted: memories excluded from retrieval, memory extraction
-    skipped, but chat and billing continue normally.
+    When restricted the chat still works, but no message content is stored.
     """
     user = frappe.session.user
 
@@ -205,7 +190,7 @@ def restrict_my_processing(restrict: bool = True) -> dict:
 
 
 def _set_processing_restricted_flag(user: str, restricted: bool) -> None:
-    """Write the local mirror of AR's processing_restricted flag."""
+    """Write the processing_restricted flag on the user's PA Chat User Preferences."""
     if not frappe.db.exists("PA Chat User Preferences", user):
         prefs = frappe.get_doc(
             {

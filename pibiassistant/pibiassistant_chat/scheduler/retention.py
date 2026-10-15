@@ -8,8 +8,8 @@ Daily scheduler that enforces the conversation retention window configured
 in AIDA Settings.
 
 Addresses AIDA-H13 from the 2026-04-21 security audit: unbounded growth of
-`PA Message` and `PA Usage Log` tables because `archive_session` /
-`delete_session` only soft-delete and no scheduler ever reaps them.
+the `PA Chat Message` table because `archive_session` only soft-deletes and
+no scheduler ever reaps it.
 
 Policy (scope decision documented in branch `security/medium-remediation`):
     - Only archived sessions are purged. Active conversations are never
@@ -18,8 +18,6 @@ Policy (scope decision documented in branch `security/medium-remediation`):
       operator cannot accidentally wipe last-week data.
     - Attached File documents are deleted through the ORM so the on_trash
       hook removes the backing bytes from disk.
-    - AIDA Usage Log is purged on the same window for all users
-      (not linked to is_archived — usage log is always historical).
 """
 
 from __future__ import annotations
@@ -63,20 +61,17 @@ def cleanup_old_messages() -> dict:
         "retention_days": retention_days,
         "messages_deleted": 0,
         "files_deleted": 0,
-        "usage_log_deleted": 0,
     }
 
     summary["messages_deleted"], summary["files_deleted"] = _purge_archived_messages(
         cutoff, delete_attachments
     )
-    summary["usage_log_deleted"] = _purge_old_usage_log(cutoff)
 
     frappe.logger("pao.retention").info(
         f"AIDA retention cleanup: cutoff={cutoff} "
         f"retention_days={retention_days} "
         f"messages={summary['messages_deleted']} "
-        f"files={summary['files_deleted']} "
-        f"usage_log={summary['usage_log_deleted']}"
+        f"files={summary['files_deleted']}"
     )
 
     return summary
@@ -127,23 +122,11 @@ def _purge_archived_messages(cutoff, delete_attachments: bool) -> tuple[int, int
         frappe.db.delete("PA Chat Message", {"name": ["in", message_names]})
         total_messages += len(message_names)
 
-        # Delete-with-messages: drop the zero-retention session blob for every
-        # purged session so it never outlives its messages (no separate TTL).
+        # Delete-with-messages: drop the session state of every purged session
+        # so it never outlives its messages (no separate TTL).
         PAChatSessionState.delete_for_sessions(purged_session_ids)
 
         if len(message_names) < CHUNK_SIZE:
             break
 
     return total_messages, total_files
-
-
-def _purge_old_usage_log(cutoff) -> int:
-    try:
-        deleted = frappe.db.count("PA Chat Usage Log", {"creation": ["<", cutoff]})
-        frappe.db.delete("PA Chat Usage Log", {"creation": ["<", cutoff]})
-        return deleted
-    except Exception as e:
-        frappe.log_error(
-            title="AIDA Retention Cleanup", message=f"AIDA Usage Log retention purge failed: {e}"
-        )
-        return 0

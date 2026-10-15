@@ -27,19 +27,11 @@ def get_pao_message_permission_query_conditions(user=None):
     return _user_or_admin(user, "PA Chat Message")
 
 
-def get_pao_usage_log_permission_query_conditions(user=None):
-    return _user_or_admin(user, "PA Chat Usage Log")
-
-
 def get_pao_user_preferences_permission_query_conditions(user=None):
     return _user_or_admin(user, "PA Chat User Preferences")
 
 
 def has_pao_message_permission(doc, user=None, permission_type=None):
-    return _doc_owner_or_admin(doc, user)
-
-
-def has_pao_usage_log_permission(doc, user=None, permission_type=None):
     return _doc_owner_or_admin(doc, user)
 
 

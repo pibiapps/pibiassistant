@@ -34,53 +34,12 @@ app_version = app_version
 # Includes in <head>
 # ------------------
 
-# include js, css files in header of desk.html
-# app_include_css = "/assets/pibiassistant/css/pibiassistant.css"
-# app_include_js = "/assets/pibiassistant/js/pibiassistant.js"
-
-# include js, css files in header of web template
-# web_include_css = "/assets/pibiassistant/css/pibiassistant.css"
-# web_include_js = "/assets/pibiassistant/js/pibiassistant.js"
-
-# include custom scss in every website theme (without file extension ".scss")
-# website_theme_scss = "pibiassistant/public/scss/website"
-
-# include js, css files in header of web form
-# webform_include_js = {"doctype": "public/js/doctype.js"}
-# webform_include_css = {"doctype": "public/css/doctype.css"}
-
-# include js in page
-# page_js = {"page" : "public/js/file.js"}
-
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_js = {"PA Skill": "public/js/pa_desk_panel.js"}
 doctype_list_js = {"PA Skill": ["public/js/pa_desk_panel.js", "public/js/pa_skill_list.js"]}
-# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
-# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
-
-# Home Pages
-# ----------
-
-# application home page (will override Website Settings)
-# home_page = "login"
-
-# website user home page (by Role)
-# role_home_page = {
-# "Role": "home_page"
-# }
-
-# Generators
-# ----------
-
-# automatically create page for each record of this doctype
-# website_generators = ["Web Page"]
 
 # Installation
 # ------------
-
-# before_install hooks can be added here if needed
 
 after_install = [
     "pibiassistant.utils.migration_hooks.after_install",
@@ -91,18 +50,11 @@ after_install = [
 # Uninstallation
 # ------------
 
-# before_uninstall = "pibiassistant.uninstall.before_uninstall"
 after_uninstall = "pibiassistant.utils.migration_hooks.after_uninstall"
 
 # Fired before ANY app is uninstalled (including other apps). Used to clean up
 # PA Skill rows registered by that app via its assistant_skills hook.
 before_app_uninstall = "pibiassistant.utils.migration_hooks.before_app_uninstall"
-
-# Desk Notifications
-# ------------------
-# See frappe.core.notifications.get_notification_config
-
-# notification_config = "pibiassistant.notifications.get_notification_config"
 
 # Permissions
 # -----------
@@ -113,18 +65,6 @@ permission_query_conditions = {
     "Prompt Template": "pibiassistant.utils.permissions.get_prompt_permission_query_conditions",
     "PA Skill": "pibiassistant.utils.permissions.get_skill_permission_query_conditions",
 }
-
-# has_permission = {
-# "Event": "frappe.desk.doctype.event.event.has_permission",
-# }
-
-# DocType Class
-# ---------------
-# Override standard doctype classes
-
-# override_doctype_class = {
-# "ToDo": "custom_app.overrides.CustomToDo"
-# }
 
 # Document Events
 # ---------------
@@ -141,13 +81,7 @@ scheduler_events = {
     "cron": {
         "0 0 * * *": ["pibiassistant.pibiassistant_core.server.cleanup_old_logs"],
     },
-    # Hourly tasks removed - no longer needed after Assistant Connection Log removal
 }
-
-# Testing
-# -------
-
-# before_tests = "pibiassistant.install.before_tests"
 
 # Overriding Methods
 # ------------------------------
@@ -166,55 +100,6 @@ override_whitelisted_methods = {
 # Handle .well-known OAuth endpoints with custom renderer
 page_renderer = ["pibiassistant.api.oauth_wellknown_renderer.WellKnownRenderer"]
 
-#
-# each overriding function accepts a `data` argument;
-# generated from the base implementation of the doctype dashboard,
-# along with any modifications made in other Frappe apps
-# override_doctype_dashboards = {
-# "Task": "pibiassistant.task.get_dashboard_data"
-# }
-
-# exempt linked doctypes from being automatically cancelled
-#
-# auto_cancel_exempted_doctypes = ["Auto Repeat"]
-
-# Ignore links to specified DocTypes when deleting documents
-# -----------------------------------------------------------
-
-# ignore_links_on_delete = ["Communication", "ToDo"]
-
-
-# User Data Protection
-# --------------------
-
-# user_data_fields = [
-# {
-# "doctype": "{doctype_1}",
-# "filter_by": "{filter_by}",
-# "redact_fields": ["{field_1}", "{field_2}"],
-# "partial": 1,
-# },
-# {
-# "doctype": "{doctype_2}",
-# "filter_by": "{filter_by}",
-# "partial": 1,
-# },
-# {
-# "doctype": "{doctype_3}",
-# "strict": False,
-# },
-# {
-# "doctype": "{doctype_4}"
-# }
-# ]
-
-# Authentication and authorization
-# --------------------------------
-
-# auth_hooks = [
-# "pibiassistant.auth.validate"
-# ]
-
 # Request Hooks
 # -------------
 
@@ -225,14 +110,6 @@ before_request = [
     "pibiassistant.api.oauth_cors.set_cors_for_oauth_endpoints",
     "pibiassistant.utils.warmup.prewarm_tool_registry",
 ]
-
-# Automatically update python controller files with type annotations for DocTypes
-# Use Developer Mode in Bench set up to auto append type annotation
-# export_python_type_annotations = True
-
-# default_log_clearing_doctypes = {
-# "Logging DocType Name": 30  # days to retain logs
-# }
 
 # Standard Roles
 # ---------------
@@ -277,19 +154,11 @@ fixtures = [
 # Enhanced Plugin Architecture
 # ----------------------------
 
-# Tool discovery from external apps via hooks
-assistant_tools = [
-    # Core tools are discovered automatically from plugins
-]
+# Tool discovery from external apps via hooks (core tools come from plugins/)
+assistant_tools = []
 
-# Tool configuration overrides
-assistant_tool_configs = {
-    # Example tool config:
-    # "document_create": {
-    #     "max_batch_size": 100,
-    #     "timeout": 30
-    # }
-}
+# Tool configuration overrides (read by BaseTool.get_config)
+assistant_tool_configs = {}
 
 
 # --- PA Chat: unconditional registration with runtime gates ---
@@ -442,9 +311,6 @@ permission_query_conditions.update(
         "PA Chat Message": (
             "pibiassistant.pibiassistant_chat.utils.permissions" ".get_pao_message_permission_query_conditions"
         ),
-        "PA Chat Usage Log": (
-            "pibiassistant.pibiassistant_chat.utils.permissions" ".get_pao_usage_log_permission_query_conditions"
-        ),
         "PA Chat User Preferences": (
             "pibiassistant.pibiassistant_chat.utils.permissions"
             ".get_pao_user_preferences_permission_query_conditions"
@@ -462,7 +328,6 @@ has_permission = {
     "PA Skill": "pibiassistant.utils.permissions.has_shared_doc_permission",
     "Prompt Template": "pibiassistant.utils.permissions.has_shared_doc_permission",
     "PA Chat Message": ("pibiassistant.pibiassistant_chat.utils.permissions.has_pao_message_permission"),
-    "PA Chat Usage Log": ("pibiassistant.pibiassistant_chat.utils.permissions.has_pao_usage_log_permission"),
     "PA Chat User Preferences": (
         "pibiassistant.pibiassistant_chat.utils.permissions.has_pao_user_preferences_permission"
     ),
@@ -483,7 +348,6 @@ scheduler_events["daily"].extend(
 user_data_fields = [
     {"doctype": "PA Chat Message", "filter_by": "user", "strict": False},
     {"doctype": "PA Chat User Preferences", "filter_by": "user", "strict": False},
-    {"doctype": "PA Chat Usage Log", "filter_by": "user", "strict": False},
 ]
 
 # NOTE: AIDA browser and document tools are discovered via the `plugins/pao/`
