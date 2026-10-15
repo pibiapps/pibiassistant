@@ -372,10 +372,12 @@ class ReportTools:
             prepared_report = make_prepared_report(report_name=report_doc.name, filters=filters)
             prepared_report_name = prepared_report.get("name")
 
-            # Poll for completion with exponential backoff
-            max_wait_time = min(report_timeout, 300)  # Cap at 5 minutes for MCP tools
-            poll_interval = 2.0  # Start with 2 seconds
-            max_poll_interval = 15.0  # Max 15 seconds between polls
+            # Poll for a short while only: this holds a web worker (gunicorn -t 120)
+            # or a chat thread. A longer report keeps running in the background and
+            # the "timeout" answer below tells the model to fetch it again later.
+            max_wait_time = min(report_timeout, 25)
+            poll_interval = 1.0
+            max_poll_interval = 5.0
             elapsed_time = 0
 
             frappe.db.commit()  # Ensure job is committed to DB
@@ -384,8 +386,10 @@ class ReportTools:
                 time.sleep(poll_interval)
                 elapsed_time += poll_interval
 
-                # Check prepared report status - get fresh data
-                frappe.db.rollback()
+                # New transaction to see the job's progress. commit, not rollback:
+                # nothing is pending after the commit above, and a rollback would
+                # silently drop any write a caller made in between.
+                frappe.db.commit()
                 prepared_doc = frappe.get_doc("Prepared Report", prepared_report_name)
 
                 if prepared_doc.status == "Completed":
