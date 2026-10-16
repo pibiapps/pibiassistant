@@ -162,6 +162,40 @@ function _pao_sanitize_html(html) {
 	return DOMPurify.sanitize(html, _PAO_PURIFY_CONFIG);
 }
 
+// html2canvas-pro (~250 KB) is only used by the screenshot tools, so it is no
+// longer in app_include_js. This stub fetches it on the first call, from next
+// to this file and with the same ?v= stamp; the library's UMD wrapper then
+// replaces window.html2canvas with the real function.
+(function () {
+	if (typeof window === "undefined" || typeof document === "undefined" || window.html2canvas) return;
+	const self_src = document.currentScript && document.currentScript.src;
+	if (!self_src || !/pao_core\.js(\?|$)/.test(self_src)) return;
+	const url = self_src.replace(/pao_core\.js(\?.*)?$/, "libs/html2canvas-pro.min.js$1");
+	let loading = null;
+	const stub = function (...args) {
+		loading =
+			loading ||
+			new Promise((resolve, reject) => {
+				const el = document.createElement("script");
+				el.src = url;
+				el.onload = resolve;
+				el.onerror = () => {
+					loading = null;
+					el.remove();
+					reject(new Error("html2canvas could not be loaded"));
+				};
+				document.head.appendChild(el);
+			});
+		return loading.then(() => {
+			if (typeof window.html2canvas !== "function" || window.html2canvas === stub) {
+				throw new Error("html2canvas could not be loaded");
+			}
+			return window.html2canvas(...args);
+		});
+	};
+	window.html2canvas = stub;
+})();
+
 window.PAOCore = {
 	/** Escape the five HTML-significant characters; no DOMPurify dependency. */
 	escape_html(text) {

@@ -257,14 +257,11 @@ app_include_js = [
     # above it, so it cannot fail to load.
     _widget_asset("/assets/pibiassistant/chat/widget/widget_diagnostics_redact.js"),
     _widget_asset("/assets/pibiassistant/chat/widget/widget_diagnostics_recorder.js"),
-    # html2canvas-pro, not html2canvas 1.4.1. Upstream 1.4.1 (unmaintained since
-    # 2022) throws "Error parsing CSS component value, unexpected EOF" on EVERY
-    # Frappe Desk page: it reads an empty computed style off its own synthetic
-    # <html2canvaspseudoelement> node for ::before/::after, which the Desk uses
-    # everywhere. That is inside the library's own machinery, so no onclone
-    # pruning can avoid it. The pro fork exposes the same `html2canvas` global
-    # and API, so this is a drop-in swap.
-    _widget_asset("/assets/pibiassistant/chat/widget/libs/html2canvas-pro.min.js"),
+    # html2canvas-pro (chat/widget/libs/, ~250 KB) is not listed here: pao_core.js
+    # loads it on the first screenshot. It is the pro fork, not html2canvas 1.4.1,
+    # because 1.4.1 throws "Error parsing CSS component value, unexpected EOF" on
+    # every Desk page (its synthetic ::before/::after node); the fork keeps the
+    # same `html2canvas` global and API.
     # Vendored as-shipped except for its trailing sourceMappingURL comment, which
     # pointed at a .map we don't ship — a 404 on every Desk page with devtools open.
     _widget_asset("/assets/pibiassistant/chat/widget/libs/purify.min.js"),
