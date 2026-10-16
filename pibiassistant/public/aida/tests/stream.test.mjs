@@ -10,12 +10,39 @@ test("start stores id and model", () => {
   assert.equal(m.model, "gpt");
 });
 
-test("chunk prefers accumulated and self-heals", () => {
+test("legacy full-text chunks still work (accumulated wins, plain chunk appends)", () => {
   let m = applyStreamEvent(base(), { event: "stream_chunk", chunk: "He", accumulated: "He" }, 1);
   m = applyStreamEvent(m, { event: "stream_chunk", chunk: "llo", accumulated: "Hello" }, 1);
   assert.equal(m.content, "Hello");
   m = applyStreamEvent(m, { event: "stream_chunk", chunk: "!" }, 1);
   assert.equal(m.content, "Hello!");
+});
+
+test("delta chunks append in seq order and drop repeats", () => {
+  let m = applyStreamEvent(base(), { event: "stream_start", message_id: "abc" }, 1);
+  m = applyStreamEvent(m, { event: "stream_chunk", chunk: "He", seq: 1 }, 1);
+  m = applyStreamEvent(m, { event: "stream_chunk", chunk: "llo", seq: 2 }, 1);
+  const same = applyStreamEvent(m, { event: "stream_chunk", chunk: "llo", seq: 2 }, 1);
+  assert.equal(same, m);
+  assert.equal(m.content, "Hello");
+  assert.equal(m.streamSeq, 2);
+});
+
+test("a gap appends what arrives and complete restores the full text", () => {
+  let m = applyStreamEvent(base(), { event: "stream_chunk", chunk: "He", seq: 1 }, 1);
+  m = applyStreamEvent(m, { event: "stream_chunk", chunk: "!", seq: 3 }, 1);
+  assert.equal(m.content, "He!");
+  m = applyStreamEvent(m, { event: "stream_complete", full_response: "Hello!" }, 2);
+  assert.equal(m.content, "Hello!");
+  assert.equal(m.streamSeq, 0);
+});
+
+test("a resumed turn restarts seq after an approval pause", () => {
+  let m = applyStreamEvent(base(), { event: "stream_chunk", chunk: "Plan.", seq: 1 }, 1);
+  m = applyStreamEvent(m, { event: "stream_complete", full_response: "Plan.", interrupted: true }, 2);
+  m = { ...m, status: "streaming" };
+  m = applyStreamEvent(m, { event: "stream_chunk", chunk: " Done", seq: 1 }, 3);
+  assert.equal(m.content, "Plan. Done");
 });
 
 test("complete sets stats and ignores later chunks", () => {

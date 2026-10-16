@@ -248,6 +248,15 @@ def _relay_aida_stream(
         refresh_turn(session_id)
         _emit_socket_event(session_id, {"session_id": session_id, **payload})
 
+    chunk_seq = 0
+
+    def emit_chunk(piece):
+        # Deltas only: clients append and use `seq` to drop repeats and spot gaps;
+        # stream_complete carries full_response so a client that missed chunks ends consistent.
+        nonlocal chunk_seq
+        chunk_seq += 1
+        emit({"event": "stream_chunk", "chunk": piece, "seq": chunk_seq, "message_id": message_id})
+
     def fail(text):
         emit(
             {
@@ -399,7 +408,7 @@ def _relay_aida_stream(
                     full_response += piece
                     new_chars += len(piece)
                     block_builder.add_text(piece)
-                    emit({"event": "stream_chunk", "chunk": piece, "accumulated": full_response, "message_id": message_id})
+                    emit_chunk(piece)
             if outcome and (outcome.get("text") or outcome.get("interrupted")):
                 model_used = outcome["model"] or model_used
                 tokens = {
@@ -518,7 +527,7 @@ def _relay_aida_stream(
                             new_chars += len(chunk)
                             full_response += chunk
                             block_builder.add_text(chunk)
-                            emit({"event": "stream_chunk", "chunk": chunk, "accumulated": full_response, "message_id": message_id})
+                            emit_chunk(chunk)
                     elif etype == "tokens":
                         tokens = event
                         model_used = event.get("model") or model_used

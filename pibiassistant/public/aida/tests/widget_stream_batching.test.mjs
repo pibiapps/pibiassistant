@@ -58,3 +58,19 @@ test("cancel_stream_render drops the pending frame", () => {
 	assert.equal(frames.length, 0);
 	assert.equal(state.formats, 0);
 });
+
+test("delta chunks: repeats are dropped, gaps are flagged, chunks without seq still append", () => {
+	const { S, widget, state } = setup();
+	S.reset_chunk_seq(widget);
+	for (const [chunk, seq] of [["Ho", 1], ["la", 2], ["la", 2]]) {
+		if (S.accept_chunk(widget, { chunk, seq })) S.update_streaming_message(widget, chunk);
+	}
+	assert.equal(state.raw, "Hola");
+	assert.equal(widget._streamGap, false);
+	assert.equal(S.accept_chunk(widget, { chunk: "!", seq: 5 }), true);
+	assert.equal(widget._streamGap, true);
+	assert.equal(S.accept_chunk(widget, { chunk: "x" }), true);
+	S.reset_chunk_seq(widget);
+	assert.equal(S.accept_chunk(widget, { chunk: "a", seq: 1 }), true);
+	assert.equal(widget._streamGap, false);
+});

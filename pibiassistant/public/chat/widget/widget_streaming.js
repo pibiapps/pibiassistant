@@ -97,6 +97,7 @@ window.PAOWidgetStreaming = {
 
 			switch (data.event) {
 				case "stream_start":
+					this.reset_chunk_seq(widget);
 					if (data.message_id) {
 						widget.current_message_id = data.message_id;
 						this.note_seen_message(widget, data.message_id);
@@ -133,7 +134,7 @@ window.PAOWidgetStreaming = {
 					break;
 
 				case "stream_chunk":
-					this.update_streaming_message(widget, data.chunk);
+					if (this.accept_chunk(widget, data)) this.update_streaming_message(widget, data.chunk || "");
 					break;
 
 				case "thinking":
@@ -177,6 +178,7 @@ window.PAOWidgetStreaming = {
 						// Don't finalize; keep the interaction card visible. The
 						// watchdog is re-armed when the resume is submitted.
 						widget._isStreaming = false;
+						this.reset_chunk_seq(widget);
 						this.stop_processing_indicator(widget);
 						widget.$widget.find(".pao-thinking-indicator").remove();
 						widget.$widget.find(".pao-tool-indicator").remove();
@@ -1190,11 +1192,31 @@ window.PAOWidgetStreaming = {
 	// --- Streaming Messages ---
 
 	/**
+	 * Chunks carry only the new text plus a per-stream `seq`. Repeats are dropped;
+	 * a gap is flagged so finalize uses the server's full_response. Chunks without
+	 * `seq` (older servers) are appended as before.
+	 */
+	accept_chunk(widget, data) {
+		if (typeof data.seq !== "number") return true;
+		const last = widget._streamSeq || 0;
+		if (data.seq <= last) return false;
+		if (data.seq > last + 1) widget._streamGap = true;
+		widget._streamSeq = data.seq;
+		return true;
+	},
+
+	reset_chunk_seq(widget) {
+		widget._streamSeq = 0;
+		widget._streamGap = false;
+	},
+
+	/**
 	 * Add a placeholder message with processing indicator
 	 * @param {Object} widget - Widget instance
 	 * @returns {jQuery} Message element
 	 */
 	add_streaming_message(widget) {
+		this.reset_chunk_seq(widget);
 		const $messages = widget.$widget.find(".pao-messages");
 
 		const $message = $(`
@@ -1391,7 +1413,9 @@ window.PAOWidgetStreaming = {
 			$streamingMsg.find(".pao-processing-indicator").hide();
 			$content.show();
 
-			let finalText = $content.data("raw-markdown") || fullResponse;
+			// After a missed chunk the local text is incomplete; the server's is whole.
+			const finalText = (widget._streamGap && fullResponse) || $content.data("raw-markdown") || fullResponse;
+			this.reset_chunk_seq(widget);
 			$content.html(PAOCore.format_message(finalText, "assistant"));
 			$content.removeData("raw-markdown");
 

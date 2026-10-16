@@ -13,14 +13,26 @@ const positive = (v) => (typeof v === "number" && v > 0 ? v : null);
 export function applyStreamEvent(msg, payload, now) {
   switch (payload.event) {
     case "stream_start":
-      return { ...msg, messageId: payload.message_id || msg.messageId, model: payload.model_id || msg.model };
+      return {
+        ...msg,
+        messageId: payload.message_id || msg.messageId,
+        model: payload.model_id || msg.model,
+        streamSeq: 0,
+      };
     case "stream_chunk": {
       if (msg.status !== "streaming") return msg;
-      const content =
-        typeof payload.accumulated === "string" && payload.accumulated
-          ? payload.accumulated
-          : msg.content + (payload.chunk || "");
-      return content === msg.content ? msg : { ...msg, content };
+      // Older servers sent the whole text so far in `accumulated`.
+      if (typeof payload.accumulated === "string" && payload.accumulated) {
+        return payload.accumulated === msg.content ? msg : { ...msg, content: payload.accumulated };
+      }
+      const chunk = payload.chunk || "";
+      if (typeof payload.seq !== "number") {
+        return chunk ? { ...msg, content: msg.content + chunk } : msg;
+      }
+      const last = msg.streamSeq || 0;
+      // A repeat; a gap is appended anyway and stream_complete's full_response repairs it.
+      if (payload.seq <= last) return msg;
+      return { ...msg, content: msg.content + chunk, streamSeq: payload.seq };
     }
     case "tool_call_start":
     case "tool_call_result":
@@ -33,6 +45,7 @@ export function applyStreamEvent(msg, payload, now) {
         ...(Array.isArray(payload.blocks) ? activityFromBlocks(payload.blocks) : {}),
         status: payload.interrupted ? "awaiting" : "done",
         content: payload.full_response || msg.content,
+        streamSeq: 0,
         model: payload.model_id || msg.model,
         promptTokens: positive(payload.prompt_tokens),
         completionTokens: positive(payload.completion_tokens),
