@@ -42,3 +42,4 @@ pibiassistant.patches.v3_2.remove_direct_llm_providers
 pibiassistant.patches.v3_2.remove_code_execution_settings
 pibiassistant.patches.v3_2.set_custom_field_modules
 pibiassistant.patches.v3_2.remove_chat_usage_log
+pibiassistant.patches.v3_2.remove_redundant_property_setters
