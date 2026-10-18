@@ -294,8 +294,9 @@ class ExtractFileContent(BaseTool):
                 )
             return
 
-        # Private unattached files require System Manager
-        if file_doc.file_url and "/private/" in file_doc.file_url:
+        # Private unattached files require System Manager. Use is_private, not the
+        # URL: private files on pibiDrive (/file/...) or S3 have no "/private/" in it.
+        if file_doc.is_private:
             frappe.only_for("System Manager")
 
     def _check_file_size(self, file_doc) -> bool:
