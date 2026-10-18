@@ -328,7 +328,8 @@ class ExtractFileContent(BaseTool):
         return None
 
     def _get_file_content(self, file_doc) -> Optional[bytes]:
-        """Get file content as bytes — supports local files and S3 (frappe_s3_attachment)."""
+        """Get file content as bytes — supports local files, S3 (frappe_s3_attachment)
+        and pibiDrive external storage (/file/<name>/<file_name> URLs)."""
         try:
             # 1. Try local filesystem
             file_path = self._get_file_path(file_doc)
@@ -342,7 +343,16 @@ class ExtractFileContent(BaseTool):
             if s3_content:
                 return s3_content
 
-            # 3. Fallback: inline content on the File doc
+            # 3. pibiDrive external storage: the File class is overridden by
+            #    DRExternalStorageFile, whose get_content() streams the bytes
+            #    from the remote. Only for /file/ URLs, so no other URL is fetched.
+            file_url = file_doc.file_url or ""
+            if file_url.startswith("/file/"):
+                content = file_doc.get_content()
+                if content:
+                    return content.encode("utf-8") if isinstance(content, str) else content
+
+            # 4. Fallback: inline content on the File doc
             if hasattr(file_doc, "content"):
                 if isinstance(file_doc.content, str):
                     return base64.b64decode(file_doc.content)
